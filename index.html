@@ -1999,7 +1999,78 @@ body {
   box-shadow: 0 4px 15px rgba(239, 68, 68, 0.15) !important;
 }
 
-
+/* Host Settings Dashboard Styles */
+.host-tab-content {
+  display: none;
+  animation: fadeIn var(--transition-speed) ease-in-out;
+}
+.host-tab-content.active {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.host-tab-btn {
+  white-space: nowrap;
+  font-weight: 700;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.host-tab-btn.active {
+  background-color: var(--primary-color) !important;
+  color: #FFFFFF !important;
+  border-color: var(--primary-color) !important;
+}
+.host-list-item {
+  background: #FFF;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+.host-list-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  color: var(--accent-color);
+  font-size: 14px;
+}
+.host-list-item-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+.host-list-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  border-top: 1px dashed #F5F1E9;
+  padding-top: 8px;
+}
+.host-form-card {
+  background: #FFF;
+  border: 1.5px solid var(--primary-color);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-md);
+}
+.host-form-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--primary-color);
+  border-bottom: 1px dashed var(--border-color);
+  padding-bottom: 8px;
+  margin-bottom: 5px;
+}
 
 </style>
 </head>
@@ -2010,9 +2081,14 @@ body {
     
     <!-- Top Header -->
     <header class="app-header">
-      <div class="header-logo">
-        <span class="logo-icon"><i class="fa-solid fa-tent"></i></span>
-        <span class="logo-text">THANKYOU <span class="logo-sub">CAMPING</span></span>
+      <div class="header-logo" style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="logo-icon"><i class="fa-solid fa-tent"></i></span>
+          <span class="logo-text">THANKYOU <span class="logo-sub">CAMPING</span></span>
+        </div>
+        <button type="button" class="btn btn-xs" id="btn-admin-toggle" onclick="app.toggleAdminMode()" style="background: rgba(255,255,255,0.15); color: #FFF; border: 1px solid rgba(255,255,255,0.3); font-weight: 700; border-radius: 8px; font-family: inherit;">
+          <i class="fa-solid fa-screwdriver-wrench"></i> 호스트 설정
+        </button>
       </div>
       
       <!-- Step Indicator -->
@@ -2136,13 +2212,13 @@ body {
 
           <!-- 차량번호 -->
           <div class="form-group">
-            <label class="form-label" for="input-car-number">차량번호 <span class="required">*</span></label>
+            <label class="form-label" for="input-car-number">차량번호 (선택)</label>
             <div class="input-wrapper">
               <i class="fa-solid fa-car input-icon"></i>
-              <input type="text" id="input-car-number" class="form-control" value="12가3456" placeholder="예: 12가3456" required>
+              <input type="text" id="input-car-number" class="form-control" value="12가3456" placeholder="예: 12가3456 (차량 없을 시 공란)">
             </div>
-            <p class="input-helper">입력하신 차량번호로 캠핑장 자동 차단기가 열립니다.</p>
-            <span class="error-message" id="error-car-number">차량번호를 입력해주세요.</span>
+            <p class="input-helper">※ 차량을 이용하지 않는 도보 이용객인 경우 비워두셔도 됩니다.</p>
+            <span class="error-message" id="error-car-number">차량번호를 확인해주세요.</span>
           </div>
 
           <!-- 도착 예정 시간 -->
@@ -2166,23 +2242,46 @@ body {
           <div class="form-card">
             <h4 class="form-card-title"><i class="fa-solid fa-users-viewfinder"></i> 동반자 정보</h4>
             
-            <div class="form-group">
-              <label class="form-label" for="input-companion-count">동반자 수 (예약자 본인 제외)</label>
-              <div class="companion-stepper">
-                <button type="button" class="stepper-btn" onclick="app.adjustCompanion(-1)">-</button>
-                <input type="number" id="input-companion-count" class="stepper-input" value="2" min="0" max="10" readonly>
-                <button type="button" class="stepper-btn" onclick="app.adjustCompanion(1)">+</button>
+            <div style="display: flex; gap: 15px; margin-bottom: 5px;">
+              <div class="form-group" style="flex: 1;">
+                <label class="form-label" for="input-companion-adult" style="font-size: 13px;">성인 동반자 수</label>
+                <div class="companion-stepper" style="width: 100%;">
+                  <button type="button" class="stepper-btn" onclick="app.adjustCompanionAdult(-1)">-</button>
+                  <input type="number" id="input-companion-adult" class="stepper-input" value="1" min="0" max="10" readonly>
+                  <button type="button" class="stepper-btn" onclick="app.adjustCompanionAdult(1)">+</button>
+                </div>
+              </div>
+              <div class="form-group" style="flex: 1;">
+                <label class="form-label" for="input-companion-child" style="font-size: 13px;">소인 동반자 수</label>
+                <div class="companion-stepper" style="width: 100%;">
+                  <button type="button" class="stepper-btn" onclick="app.adjustCompanionChild(-1)">-</button>
+                  <input type="number" id="input-companion-child" class="stepper-input" value="1" min="0" max="10" readonly>
+                  <button type="button" class="stepper-btn" onclick="app.adjustCompanionChild(1)">+</button>
+                </div>
               </div>
             </div>
 
-            <div class="form-group">
-              <label class="form-label" for="input-companion-names">동반자 이름 <span class="required">*</span></label>
-              <input type="text" id="input-companion-names" class="form-control" value="김영희, 홍이동" placeholder="예: 김영희, 홍이동 (쉼표로 구분)">
+            <!-- 예약인원 변동 재확인 -->
+            <div class="form-group" style="margin: 5px 0 10px 0; border-top: 1px dashed var(--border-color); padding-top: 10px;">
+              <label class="custom-checkbox-container" style="align-items: flex-start;">
+                <input type="checkbox" id="check-pax-confirm" onchange="app.clearError('paxConfirm')">
+                <span class="checkmark" style="margin-top: 2px;"></span>
+                <span class="checkbox-label text-bold" style="font-size: 12px; color: var(--accent-color); line-height: 1.4;">
+                  최초 예약 인원(성인 2명 / 아동 1명)과 변동 사항이 없음을 확인합니다. (필수)
+                </span>
+              </label>
+              <span class="error-message" id="error-pax-confirm">인원 변동 여부를 확인 및 체크해 주세요.</span>
+            </div>
+
+            <div class="form-group" style="border-top: 1px dashed var(--border-color); padding-top: 10px;">
+              <label class="form-label" for="input-companion-names">동반자 이름 <span class="required" id="req-companion-names">*</span></label>
+              <input type="text" id="input-companion-names" class="form-control" value="김영희" placeholder="예: 김영희 (쉼표로 구분)">
+              <p class="input-helper" style="color: var(--primary-color); font-weight: 700; font-size: 11px;">※ 동반자 이름 및 연락처는 '성인 동반자에 한해서만 입력'하면 됩니다.</p>
               <span class="error-message" id="error-companion-names">동반자 이름을 입력해주세요.</span>
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="input-companion-phone">동반자 비상 연락처 <span class="required">*</span></label>
+              <label class="form-label" for="input-companion-phone">동반자 비상 연락처 <span class="required" id="req-companion-phone">*</span></label>
               <input type="tel" id="input-companion-phone" class="form-control" value="010-9876-5432" placeholder="예: 010-9876-5432">
               <span class="error-message" id="error-companion-phone">동반자 연락처를 입력해주세요.</span>
             </div>
@@ -2224,163 +2323,14 @@ body {
           <p class="section-subtitle">안전하고 즐거운 캠핑을 위해 각 항목을 확인 후 체크해 주십시오.</p>
         </div>
 
-        <!-- Accordion Cards with Individual Checkboxes -->
-        <div class="accordion-container">
-          <!-- 매너타임 -->
-          <div class="accordion-card">
-            <div class="accordion-header" onclick="app.toggleAccordion(this)">
-              <div class="accordion-header-title">
-                <label class="accordion-check-wrap" onclick="event.stopPropagation(); app.handleCheckboxClick(event, this);">
-                  <input type="checkbox" id="check-rules-agree-1" class="rule-checkbox" onchange="app.updateRulesState()" disabled>
-                  <span class="rule-checkmark"></span>
-                </label>
-                <span class="accordion-icon text-warning"><i class="fa-regular fa-moon"></i></span>
-                <span>매너타임 (소음 방지) 안내</span>
-              </div>
-              <span class="accordion-arrow"><i class="fa-solid fa-chevron-down"></i></span>
-            </div>
-            <div class="accordion-content">
-              <p>⏰ <strong>매너타임: 22:00 ~ 익일 07:00</strong></p>
-              <ul>
-                <li>22시 이후에는 텐트 내 조명을 최소화하고 블루투스 스피커 사용이 금지됩니다.</li>
-                <li>늦은 밤 소란 행위나 이웃 사이트에 방해되는 목소리는 강제 퇴실 사유가 될 수 있습니다.</li>
-                <li>매너타임에는 공용 샤워장 및 개수대 이용이 제한됩니다.</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- 입실 및 퇴실 -->
-          <div class="accordion-card">
-            <div class="accordion-header" onclick="app.toggleAccordion(this)">
-              <div class="accordion-header-title">
-                <label class="accordion-check-wrap" onclick="event.stopPropagation(); app.handleCheckboxClick(event, this);">
-                  <input type="checkbox" id="check-rules-agree-2" class="rule-checkbox" onchange="app.updateRulesState()" disabled>
-                  <span class="rule-checkmark"></span>
-                </label>
-                <span class="accordion-icon text-success"><i class="fa-solid fa-door-open"></i></span>
-                <span>입실 / 퇴실 시간 규정</span>
-              </div>
-              <span class="accordion-arrow"><i class="fa-solid fa-chevron-down"></i></span>
-            </div>
-            <div class="accordion-content">
-              <ul>
-                <li><strong>입실 시간:</strong> 당일 14:00 부터</li>
-                <li><strong>퇴실 시간:</strong> 익일 12:00 까지</li>
-                <li>다음 예약자를 위해 퇴실 시간을 엄수해주시기 바랍니다.</li>
-                <li>얼리 체크인 혹은 레이트 아웃은 당일 예약 현황에 따라 유료로 가능합니다. 사전에 관리동에 문의해주세요.</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- 쓰레기 배출 -->
-          <div class="accordion-card">
-            <div class="accordion-header" onclick="app.toggleAccordion(this)">
-              <div class="accordion-header-title">
-                <label class="accordion-check-wrap" onclick="event.stopPropagation(); app.handleCheckboxClick(event, this);">
-                  <input type="checkbox" id="check-rules-agree-3" class="rule-checkbox" onchange="app.updateRulesState()" disabled>
-                  <span class="rule-checkmark"></span>
-                </label>
-                <span class="accordion-icon text-info"><i class="fa-regular fa-trash-can"></i></span>
-                <span>분리수거 및 쓰레기 배출</span>
-              </div>
-              <span class="accordion-arrow"><i class="fa-solid fa-chevron-down"></i></span>
-            </div>
-            <div class="accordion-content">
-              <ul>
-                <li>캠핑장 입구 우측 <strong>공용 분리수거장</strong>에서 쓰레기를 배출해주세요.</li>
-                <li>일반 쓰레기는 체크인 시 제공받은 규격 종량제 봉투에 넣어 묶어서 배출해야 합니다.</li>
-                <li>음식물 쓰레기는 개수대 옆 전용 수거함에 배출하시고, 숯 및 재는 완전히 식힌 후 지정된 숯 수거함에 버려주세요.</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- 주차 규정 -->
-          <div class="accordion-card">
-            <div class="accordion-header" onclick="app.toggleAccordion(this)">
-              <div class="accordion-header-title">
-                <label class="accordion-check-wrap" onclick="event.stopPropagation(); app.handleCheckboxClick(event, this);">
-                  <input type="checkbox" id="check-rules-agree-4" class="rule-checkbox" onchange="app.updateRulesState()" disabled>
-                  <span class="rule-checkmark"></span>
-                </label>
-                <span class="accordion-icon text-primary"><i class="fa-solid fa-square-p"></i></span>
-                <span>주차 및 차량 운행 규정</span>
-              </div>
-              <span class="accordion-arrow"><i class="fa-solid fa-chevron-down"></i></span>
-            </div>
-            <div class="accordion-content">
-              <ul>
-                <li>사이트당 기본 차량 등록은 <strong>1대</strong>입니다. 추가 차량은 반드시 공용 주차장에 주차해 주셔야 합니다.</li>
-                <li>캠핑장 내부 통행 시 시속 <strong>10km/h 미만</strong>으로 서행 운행해 주시기 바랍니다. (아이들이 뛰어놀고 있습니다!)</li>
-                <li>오후 10시 이후에는 차량 이동 및 외출을 자제해 주세요.</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- 반려동물 규정 -->
-          <div class="accordion-card">
-            <div class="accordion-header" onclick="app.toggleAccordion(this)">
-              <div class="accordion-header-title">
-                <label class="accordion-check-wrap" onclick="event.stopPropagation(); app.handleCheckboxClick(event, this);">
-                  <input type="checkbox" id="check-rules-agree-5" class="rule-checkbox" onchange="app.updateRulesState()" disabled>
-                  <span class="rule-checkmark"></span>
-                </label>
-                <span class="accordion-icon text-danger"><i class="fa-solid fa-paw"></i></span>
-                <span>반려동물 동반 수칙</span>
-              </div>
-              <span class="accordion-arrow"><i class="fa-solid fa-chevron-down"></i></span>
-            </div>
-            <div class="accordion-content">
-              <ul>
-                <li>반려견은 사이트 내에서도 항상 <strong>목줄(길이 1.5m 이내)을 의무적으로 착용</strong>해야 합니다.</li>
-                <li>대변 배설물은 즉시 봉투에 넣어 수거한 후 일반쓰레기로 배출하십시오.</li>
-                <li>심한 짖음이나 공격성으로 타 캠퍼들의 불만이 지속될 시 퇴실될 수 있으니 통제에 유의 바랍니다.</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- 시설 및 비상 연락처 -->
-          <div class="accordion-card">
-            <div class="accordion-header" onclick="app.toggleAccordion(this)">
-              <div class="accordion-header-title">
-                <label class="accordion-check-wrap" onclick="event.stopPropagation(); app.handleCheckboxClick(event, this);">
-                  <input type="checkbox" id="check-rules-agree-6" class="rule-checkbox" onchange="app.updateRulesState()" disabled>
-                  <span class="rule-checkmark"></span>
-                </label>
-                <span class="accordion-icon text-muted"><i class="fa-solid fa-phone-volume"></i></span>
-                <span>편의시설 위치 및 비상 연락처</span>
-              </div>
-              <span class="accordion-arrow"><i class="fa-solid fa-chevron-down"></i></span>
-            </div>
-            <div class="accordion-content">
-              <ul>
-                <li><strong>샤워장/화장실:</strong> 배치도 상 중앙 공용동 (온수 가능 시간: 07:00 ~ 22:30)</li>
-                <li><strong>매점 운영 시간:</strong> 09:00 ~ 21:00 (각종 식료품, 장작, 부탄가스 등 판매)</li>
-                <li>🚨 <strong>응급 상황 및 민원 신고:</strong> 010-0000-0000 (관리실)</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <!-- Agreement Progress Box (Highly aesthetic!) -->
-        <div class="agreement-box-container">
-          <div class="rules-progress-wrap">
-            <span class="progress-title-label">이용 안내사항 동의 진행도</span>
-            <span class="progress-counter-text" id="rules-agree-counter">0 / 6개 완료</span>
-          </div>
-          <div class="rules-progress-bar-bg">
-            <div class="rules-progress-bar-fill" id="rulesAgreeProgressBar" style="width: 0%;"></div>
-          </div>
-          <label class="custom-checkbox-container" style="margin-top: 15px; opacity: 0.6; pointer-events: none;" id="label-rules-all-agree">
-            <input type="checkbox" id="check-rules-agree" onchange="app.toggleRulesAgreement()" disabled>
-            <span class="checkmark"></span>
-            <span class="checkbox-label text-bold">모든 야영장 이용 안내사항에 동의했습니다.</span>
-          </label>
-          <span class="error-message inline-error" id="error-rules-agree">각 안내사항 항목에 개별 동의해 주셔야 합니다.</span>
+        <!-- Wizard Container to show notices one page at a time -->
+        <div id="notice-wizard-content" style="display: flex; flex-direction: column; gap: 10px;">
+           <!-- Dynamically generated notice page will be rendered here by JS -->
         </div>
 
         <div class="sticky-footer footer-two-buttons">
-          <button type="button" class="btn btn-secondary" onclick="app.prevStep()"><i class="fa-solid fa-arrow-left"></i> 이전</button>
-          <button type="button" class="btn btn-primary" id="btn-step3-next" onclick="app.validateAndNextStep3()">동의하고 다음 <i class="fa-solid fa-arrow-right"></i></button>
+          <button type="button" class="btn btn-secondary" onclick="app.handleNoticePrev()"><i class="fa-solid fa-arrow-left"></i> 이전</button>
+          <button type="button" class="btn btn-primary" id="btn-step3-next" onclick="app.handleNoticeNext()">동의하고 다음 <i class="fa-solid fa-arrow-right"></i></button>
         </div>
       </section>
 
@@ -2392,86 +2342,10 @@ body {
           <p class="section-subtitle">안내 수칙을 올바르게 이해하셨는지 확인합니다. 퀴즈를 모두 완료해주세요.</p>
         </div>
 
-        <div class="quiz-container">
-          <!-- Quiz 1 -->
-          <div class="quiz-card" id="quiz-1-card">
-            <div class="quiz-question">
-              <span class="quiz-num">Q1</span>
-              <span>숲속별빛 캠핑장의 매너타임 시작 시간은 언제인가요? <span class="required">*</span></span>
-            </div>
-            <div class="quiz-options">
-              <label class="quiz-option">
-                <input type="radio" name="quiz1" value="20:00">
-                <span class="quiz-option-text">오후 8시 (20:00)</span>
-              </label>
-              <label class="quiz-option">
-                <input type="radio" name="quiz1" value="21:00">
-                <span class="quiz-option-text">오후 9시 (21:00)</span>
-              </label>
-              <label class="quiz-option">
-                <input type="radio" name="quiz1" value="22:00">
-                <span class="quiz-option-text">오후 10시 (22:00) - <span class="correct-hint">정답</span></span>
-              </label>
-              <label class="quiz-option">
-                <input type="radio" name="quiz1" value="23:00">
-                <span class="quiz-option-text">오후 11시 (23:00)</span>
-              </label>
-            </div>
-            <span class="error-message" id="error-quiz-1">매너타임 퀴즈의 정답을 골라주세요.</span>
-          </div>
-
-          <!-- Quiz 2 -->
-          <div class="quiz-card" id="quiz-2-card">
-            <div class="quiz-question">
-              <span class="quiz-num">Q2</span>
-              <span>쓰레기는 반드시 지정된 분리수거장에 직접 분류 배출해야 함을 확인하셨습니까? <span class="required">*</span></span>
-            </div>
-            <div class="quiz-options inline-options">
-              <label class="quiz-option">
-                <input type="radio" name="quiz2" value="Y">
-                <span class="quiz-option-text">예, 확인했습니다</span>
-              </label>
-              <label class="quiz-option">
-                <input type="radio" name="quiz2" value="N">
-                <span class="quiz-option-text">아니오</span>
-              </label>
-            </div>
-            <span class="error-message" id="error-quiz-2">확인 여부를 체크해 주세요.</span>
-          </div>
-
-          <!-- Quiz 3 -->
-          <div class="quiz-card" id="quiz-3-card">
-            <div class="quiz-question">
-              <span class="quiz-num">Q3</span>
-              <span>동반 반려견은 캠핑장 내에서 항상 목줄을 착용하고 배설물은 즉시 수거해야 함에 동의하십니까? <span class="required">*</span></span>
-            </div>
-            <div class="quiz-options inline-options">
-              <label class="quiz-option">
-                <input type="radio" name="quiz3" value="Y">
-                <span class="quiz-option-text">예, 동의합니다</span>
-              </label>
-              <label class="quiz-option">
-                <input type="radio" name="quiz3" value="N">
-                <span class="quiz-option-text">동의하지 않습니다</span>
-              </label>
-            </div>
-            <span class="error-message" id="error-quiz-3">반려견 수칙 동의 여부를 체크해 주세요.</span>
-          </div>
-
-          <!-- Quiz 4 -->
-          <div class="quiz-card" id="quiz-4-card">
-            <div class="quiz-question">
-              <span class="quiz-num">Q4</span>
-              <span>캠핑장 내에서 안전 차량 서행 제한 속도는 몇 km/h 이하인가요? <span class="required">*</span></span>
-            </div>
-            <div class="input-wrapper" style="margin-top: 10px;">
-              <input type="number" id="input-quiz-4" class="form-control" placeholder="숫자만 입력 (정답: 10)">
-              <span class="input-unit-label">km/h</span>
-            </div>
-            <span class="error-message" id="error-quiz-4">차량 서행 제한 속도를 10 이하로 올바르게 입력해주세요.</span>
-          </div>
+        <div class="quiz-container" id="quiz-list-content">
+          <!-- Dynamically generated quiz list will be rendered here by JS -->
         </div>
-
+ 
         <div class="sticky-footer footer-two-buttons">
           <button type="button" class="btn btn-secondary" onclick="app.prevStep()"><i class="fa-solid fa-arrow-left"></i> 이전</button>
           <button type="button" class="btn btn-primary" onclick="app.validateAndNextStep4()">확인 완료 <i class="fa-solid fa-arrow-right"></i></button>
@@ -2483,7 +2357,7 @@ body {
         <div class="section-title-wrap">
           <span class="section-badge">Step 5</span>
           <h2 class="section-title">배치도 및 시설 경로 확인</h2>
-          <p class="section-subtitle">고객님이 예약하신 사이트 위치와 주변 편의시설을 확인하세요.</p>
+          <p class="section-subtitle">캠핑장 전체 배치도와 주변 편의시설을 확인하세요.</p>
         </div>
 
         <!-- Zoomable Camp Map Container -->
@@ -2497,49 +2371,33 @@ body {
             </div>
           </div>
           <div class="map-wrapper" id="mapWrapper">
-            <!-- Pulsating pin for A-12 Site -->
-            <div class="site-highlight-pin" id="sitePin">
-              <div class="pin-pulse"></div>
-              <div class="pin-label">내 사이트 A-12</div>
-            </div>
+            <!-- sitePin removed as per user request ('내 사이트 표기는 없어도 됩니다') -->
             <img src="map.png" alt="캠핑장 배치도" class="camp-map-img" id="campMap">
           </div>
           <div class="map-instructions">
-            <span class="helper-text"><i class="fa-solid fa-hand-pointer"></i> 배치도를 손가락으로 드래그하거나 확대 제어 버튼을 이용해 자세히 볼 수 있습니다.</span>
+            <span class="helper-text"><i class="fa-solid fa-hand-pointer"></i> 배치도를 드래그하거나 버튼을 통해 확대/축소하여 자세히 볼 수 있습니다.</span>
             <button type="button" class="btn btn-outline btn-sm btn-full" onclick="app.downloadMap()">
               <i class="fa-solid fa-download"></i> 배치도 이미지 저장하기
             </button>
           </div>
         </div>
 
-        <!-- Site Location Guide Description -->
-        <div class="guide-description-card">
-          <h4>📌 <span id="guide-site-name">A-12</span> 사이트 찾아오시는 길</h4>
-          <p class="guide-text">
-            캠핑장 정문 입구를 통해 진입하신 후 바로 만나는 관리동에서 체크인 안내를 받고, 우측 중앙 차로로 약 50m 직진하십시오. 
-            편의동(화장실/개수대) 가기 전 <strong>좌측 3번째 블록에 위치한 A-12 사이트</strong>입니다.
-          </p>
-          <div class="facility-distance-grid">
-            <div class="facility-item">
-              <span class="facility-icon"><i class="fa-solid fa-restroom"></i></span>
-              <span class="facility-name">화장실/샤워실</span>
-              <span class="facility-dist">도보 30초</span>
+        <!-- Site Location Guide Description & Facility Grid -->
+        <div class="guide-description-card" id="guide-description-card-step5">
+          <!-- Booked Site Guide Details Card (Displayed Directly) -->
+          <div style="display: flex; flex-direction: column; gap: 12px; border: 1.5px solid var(--primary-color); padding: 16px; border-radius: 14px; background-color: #FFF; margin-bottom: 15px; box-shadow: var(--shadow-sm);">
+            <h4 style="color: var(--primary-color); display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 800; border-bottom: 1.5px dashed var(--border-color); padding-bottom: 8px; margin: 0;">
+              <span>📌 내 예약 사이트 (<span id="booked-site-name">A-12</span>) 찾아가는 길</span>
+              <span class="status-badge success" style="font-size: 9px; padding: 3px 8px; border-radius: 6px;">내 사이트</span>
+            </h4>
+            <div id="booked-site-image-area" style="border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); height: 140px; background-color: #EEE;">
+               <img id="booked-site-image" src="map.png" style="width: 100%; height: 100%; object-fit: cover;">
             </div>
-            <div class="facility-item">
-              <span class="facility-icon"><i class="fa-solid fa-sink"></i></span>
-              <span class="facility-name">공용 개수대</span>
-              <span class="facility-dist">도보 30초</span>
-            </div>
-            <div class="facility-item">
-              <span class="facility-icon"><i class="fa-solid fa-store"></i></span>
-              <span class="facility-name">매점/관리동</span>
-              <span class="facility-dist">도보 1분</span>
-            </div>
-            <div class="facility-item">
-              <span class="facility-icon"><i class="fa-solid fa-dumpster"></i></span>
-              <span class="facility-name">분리수거장</span>
-              <span class="facility-dist">도보 1분</span>
-            </div>
+            <p class="guide-text" id="booked-site-desc" style="font-size: 13px; line-height: 1.6; color: #444; margin-bottom: 0;"></p>
+          </div>
+
+          <div class="facility-distance-grid" id="facility-grid-content">
+             <!-- Dynamically generated facilities list goes here -->
           </div>
         </div>
 
@@ -2650,7 +2508,7 @@ body {
             </div>
             <div class="info-row">
               <span class="info-label">차량번호</span>
-              <span class="info-value">12가3456</span>
+              <span class="info-value" id="already-car-number">12가3456</span>
             </div>
           </div>
           
@@ -2690,6 +2548,190 @@ body {
               <i class="fa-solid fa-phone"></i> 관리자에게 문의하기 (010-0000-0000)
             </a>
           </div>
+        </div>
+      </section>
+
+      <!-- HOST SETTINGS: 관리자 설정 화면 -->
+      <section id="view-host-settings" class="step-view">
+        <div class="section-title-wrap">
+          <span class="section-badge" style="background-color: var(--accent-color); color: #FFF; font-size: 11px;"><i class="fa-solid fa-screwdriver-wrench"></i> Host Settings</span>
+          <h2 class="section-title">캠핑장 관리자 설정</h2>
+          <p class="section-subtitle">고객에게 보여줄 안내사항, 안전 퀴즈, 시설, 길찾기 정보를 커스텀 관리합니다.</p>
+        </div>
+
+        <!-- Host Settings Tabs Nav -->
+        <div class="host-tabs-nav" style="display: flex; gap: 8px; border-bottom: 2px solid var(--border-color); padding-bottom: 8px; overflow-x: auto; margin-bottom: 5px;">
+          <button type="button" class="btn btn-xs host-tab-btn active" data-tab="notices" onclick="app.setHostTab('notices')">안내사항</button>
+          <button type="button" class="btn btn-xs host-tab-btn" data-tab="quizzes" onclick="app.setHostTab('quizzes')">안전 퀴즈</button>
+          <button type="button" class="btn btn-xs host-tab-btn" data-tab="facilities" onclick="app.setHostTab('facilities')">편의시설</button>
+          <button type="button" class="btn btn-xs host-tab-btn" data-tab="sites" onclick="app.setHostTab('sites')">길찾기 (1~100)</button>
+        </div>
+
+        <!-- Tab contents wrapper -->
+        <div class="host-tabs-container" style="display: flex; flex-direction: column; gap: 15px;">
+          <!-- Tab 1: Notices -->
+          <div id="host-tab-notices" class="host-tab-content active">
+            <button type="button" class="btn btn-sm btn-primary" onclick="app.showAddNoticeForm()" style="align-self: flex-end;">
+              <i class="fa-solid fa-plus"></i> 안내 수칙 추가
+            </button>
+            <div id="host-notices-list" style="display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto; padding-right: 5px;">
+               <!-- Notices list items generated dynamically -->
+            </div>
+            
+            <!-- Notice Edit Form (Inline Editor) -->
+            <div id="host-notice-form-card" class="host-form-card" style="display: none;">
+              <h4 class="host-form-title" id="host-notice-form-title">안내 수칙 편집</h4>
+              <input type="hidden" id="edit-notice-id">
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">수칙 대제목</label>
+                <input type="text" id="edit-notice-title" class="form-control" style="padding: 10px 14px;" placeholder="예: 매너타임 소음 규정">
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">아이콘 클래스 (FontAwesome)</label>
+                <select id="edit-notice-icon" class="form-control" style="padding: 10px 14px;">
+                  <option value="fa-regular fa-moon">달 (매너타임)</option>
+                  <option value="fa-solid fa-door-open">문 (입퇴실)</option>
+                  <option value="fa-regular fa-trash-can">휴지통 (분리수거)</option>
+                  <option value="fa-solid fa-square-p">주차 (P)</option>
+                  <option value="fa-solid fa-paw">발자국 (반려견)</option>
+                  <option value="fa-solid fa-phone-volume">전화기 (연락처)</option>
+                  <option value="fa-solid fa-fire">모닥불 (불멍)</option>
+                  <option value="fa-solid fa-shield-halved">방패 (안전)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">이미지 URL (선택)</label>
+                <input type="text" id="edit-notice-image" class="form-control" style="padding: 10px 14px;" placeholder="https:// 또는 빈칸">
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">상세 수칙 내용 (HTML 지원)</label>
+                <textarea id="edit-notice-content" class="form-control" style="padding: 10px 14px; font-size: 13px;" rows="4" placeholder="상세 규칙을 입력해 주세요. (목록태그 <ul>, <li> 지원)"></textarea>
+              </div>
+              <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 5px;">
+                <button type="button" class="btn btn-xs btn-secondary" onclick="app.hideNoticeForm()">취소</button>
+                <button type="button" class="btn btn-xs btn-primary" onclick="app.saveNoticeItem()">저장</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Quizzes -->
+          <div id="host-tab-quizzes" class="host-tab-content">
+            <button type="button" class="btn btn-sm btn-primary" onclick="app.showAddQuizForm()" style="align-self: flex-end;">
+              <i class="fa-solid fa-plus"></i> 안전 퀴즈 추가
+            </button>
+            <div id="host-quizzes-list" style="display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto; padding-right: 5px;">
+               <!-- Quiz list items generated dynamically -->
+            </div>
+
+            <!-- Quiz Edit Form (Inline Editor) -->
+            <div id="host-quiz-form-card" class="host-form-card" style="display: none;">
+              <h4 class="host-form-title" id="host-quiz-form-title">안전 퀴즈 편집</h4>
+              <input type="hidden" id="edit-quiz-id">
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">질문 내용</label>
+                <input type="text" id="edit-quiz-question" class="form-control" style="padding: 10px 14px;" placeholder="안전 퀴즈 질문을 입력하세요">
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">질문 유형</label>
+                <select id="edit-quiz-type" class="form-control" style="padding: 10px 14px;" onchange="app.toggleQuizOptionsField(this.value)">
+                  <option value="radio">객관식 (라디오 선택)</option>
+                  <option value="text">주관식 (단답형 텍스트/숫자)</option>
+                </select>
+              </div>
+              <div class="form-group" id="edit-quiz-options-group">
+                <label class="form-label" style="font-size: 12px;">보기 옵션들 (쉼표로 구분)</label>
+                <input type="text" id="edit-quiz-options" class="form-control" style="padding: 10px 14px;" placeholder="예: 보기1, 보기2, 보기3, 보기4">
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">정답 텍스트 (정확히 일치해야 함)</label>
+                <input type="text" id="edit-quiz-correct" class="form-control" style="padding: 10px 14px;" placeholder="예: 보기3 또는 10">
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">오답 경고 메시지</label>
+                <input type="text" id="edit-quiz-errormsg" class="form-control" style="padding: 10px 14px;" placeholder="오답을 선택/입력했을 때 표시할 문구">
+              </div>
+              <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 5px;">
+                <button type="button" class="btn btn-xs btn-secondary" onclick="app.hideQuizForm()">취소</button>
+                <button type="button" class="btn btn-xs btn-primary" onclick="app.saveQuizItem()">저장</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Facilities -->
+          <div id="host-tab-facilities" class="host-tab-content">
+            <button type="button" class="btn btn-sm btn-primary" onclick="app.showAddFacilityForm()" style="align-self: flex-end;">
+              <i class="fa-solid fa-plus"></i> 편의시설 추가
+            </button>
+            <div id="host-facilities-list" style="display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto; padding-right: 5px;">
+               <!-- Facilities list generated dynamically -->
+            </div>
+
+            <!-- Facility Edit Form -->
+            <div id="host-facility-form-card" class="host-form-card" style="display: none;">
+              <h4 class="host-form-title" id="host-facility-form-title">편의시설 편집</h4>
+              <input type="hidden" id="edit-facility-id">
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">시설 이름</label>
+                <input type="text" id="edit-facility-name" class="form-control" style="padding: 10px 14px;" placeholder="예: 화장실/샤워실">
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">아이콘 클래스 (FontAwesome)</label>
+                <select id="edit-facility-icon" class="form-control" style="padding: 10px 14px;">
+                  <option value="fa-solid fa-restroom">화장실/샤워실 (Restroom)</option>
+                  <option value="fa-solid fa-sink">개수대 (Sink)</option>
+                  <option value="fa-solid fa-store">매점/관리동 (Store)</option>
+                  <option value="fa-solid fa-dumpster">분리수거장 (Dumpster)</option>
+                  <option value="fa-solid fa-parking">주차장 (Parking)</option>
+                  <option value="fa-solid fa-wifi">와이파이 (Wi-Fi)</option>
+                  <option value="fa-solid fa-kit-medical">의무실 (First Aid)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">소요 시간</label>
+                <input type="text" id="edit-facility-dist" class="form-control" style="padding: 10px 14px;" placeholder="예: 도보 30초">
+              </div>
+              <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 5px;">
+                <button type="button" class="btn btn-xs btn-secondary" onclick="app.hideFacilityForm()">취소</button>
+                <button type="button" class="btn btn-xs btn-primary" onclick="app.saveFacilityItem()">저장</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Sites -->
+          <div id="host-tab-sites" class="host-tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span class="form-label" style="font-size: 13px; font-weight: 800; color: var(--accent-color);">편집할 사이트 번호 선택 (1~100)</span>
+              <button type="button" class="btn btn-xs btn-outline" onclick="app.autoGenerateAllSites()" style="font-size: 11px;">전체 사이트 기본경로 자동생성</button>
+            </div>
+            
+            <div class="form-group">
+              <select id="select-host-site-number" class="form-control" style="padding: 10px 14px; font-size: 14px;" onchange="app.loadHostSiteInfo(this.value)">
+                 <!-- 1 to 100 options generated dynamically -->
+              </select>
+            </div>
+
+            <!-- Site Route Info Edit Form -->
+            <div class="host-form-card">
+              <h4 class="host-form-title">📌 Site <span id="host-edit-site-num-label">A-1</span> 찾아가는 길 관리</h4>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">상세 이동 경로 텍스트</label>
+                <textarea id="edit-site-description" class="form-control" style="padding: 10px 14px; font-size: 13px;" rows="4" placeholder="캠퍼가 이 번호를 클릭했을 때 표시할 상세 경로 설명을 작성해 주세요."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" style="font-size: 12px;">개별 사이트 안내 맵 이미지 URL (선택)</label>
+                <input type="text" id="edit-site-image" class="form-control" style="padding: 10px 14px;" placeholder="예: map.png 또는 다른 이미지 주소">
+              </div>
+              <div style="display: flex; justify-content: flex-end; margin-top: 5px;">
+                <button type="button" class="btn btn-sm btn-primary" onclick="app.saveHostSiteInfo()">사이트 정보 저장</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticky-footer" style="position: relative; margin-top: 25px; padding: 0;">
+          <button type="button" class="btn btn-accent btn-large btn-full" onclick="app.exitHostMode()">
+             <i class="fa-solid fa-arrow-left-long"></i> 캠퍼 사전 체크인 화면으로 복귀
+          </button>
         </div>
       </section>
 
@@ -2784,6 +2826,10 @@ class PreCheckinApp {
     // Initial State
     this.currentStep = 1;
     this.testScenario = 'normal'; // 'normal' | 'already' | 'notfound'
+    this.isHostMode = false;
+    this.hostActiveTab = 'notices';
+    this.currentNoticePage = 0;
+    this.noticeAgreements = {};
     
     // Sample Reservation Data (Default values)
     this.campData = {
@@ -2801,7 +2847,9 @@ class PreCheckinApp {
     };
 
     // Form inputs and validation state
-    this.companionCount = 2;
+    this.companionAdultCount = 1; // Booker excluded, Booker is 1 adult.
+    this.companionChildCount = 1; // 1 Child. Total Booker(1) + Companion Adult(1) + Companion Child(1) = 2 adults / 1 child.
+    this.selectedSiteDir = 12; // A-12 as default
     this.zoomLevel = 1.0;
     this.isSpinning = false;
     this.hasSpun = false;
@@ -2828,12 +2876,146 @@ class PreCheckinApp {
   }
 
   init() {
+    this.loadData();
     this.cacheDOM();
     this.bindEvents();
     this.loadSampleData();
+    this.updateCompanionFieldsState();
     this.goToStep(1);
     this.drawWheel();
     this.setupMapDrag();
+  }
+
+  loadData() {
+    // 1. Notices
+    const storedNotices = localStorage.getItem('tq_camp_notices');
+    if (storedNotices) {
+      this.notices = JSON.parse(storedNotices);
+    } else {
+      this.notices = [
+        {
+          id: 1,
+          title: "매너타임 (소음 방지) 안내",
+          icon: "fa-regular fa-moon",
+          image: "",
+          content: "⏰ <strong>매너타임: 22:00 ~ 익일 07:00</strong><br><ul><li>22시 이후에는 텐트 내 조명을 최소화하고 블루투스 스피커 사용이 금지됩니다.</li><li>늦은 밤 소란 행위나 이웃 사이트에 방해되는 목소리는 강제 퇴실 사유가 될 수 있습니다.</li><li>매너타임에는 공용 샤워장 및 개수대 이용이 제한됩니다.</li></ul>"
+        },
+        {
+          id: 2,
+          title: "입실 / 퇴실 시간 규정",
+          icon: "fa-solid fa-door-open",
+          image: "",
+          content: "<ul><li><strong>입실 시간:</strong> 당일 14:00 부터</li><li><strong>퇴실 시간:</strong> 익일 12:00 까지</li><li>다음 예약자를 위해 퇴실 시간을 엄수해주시기 바랍니다.</li><li>얼리 체크인 혹은 레이트 아웃은 당일 예약 현황에 따라 유료로 가능합니다. 사전에 관리동에 문의해주세요.</li></ul>"
+        },
+        {
+          id: 3,
+          title: "분리수거 및 쓰레기 배출",
+          icon: "fa-regular fa-trash-can",
+          image: "",
+          content: "<ul><li>캠핑장 입구 우측 <strong>공용 분리수거장</strong>에서 쓰레기를 배출해주세요.</li><li>일반 쓰레기는 체크인 시 제공받은 규격 종량제 봉투에 넣어 묶어서 배출해야 합니다.</li><li>음식물 쓰레기는 개수대 옆 전용 수거함에 배출하시고, 숯 및 재는 완전히 식힌 후 지정된 숯 수거함에 버려주세요.</li></ul>"
+        },
+        {
+          id: 4,
+          title: "주차 및 차량 운행 규정",
+          icon: "fa-solid fa-square-p",
+          image: "",
+          content: "<ul><li>사이트당 기본 차량 등록은 <strong>1대</strong>입니다. 추가 차량은 반드시 공용 주차장에 주차해 주셔야 합니다.</li><li>캠핑장 내부 통행 시 시속 <strong>10km/h 미만</strong>으로 서행 운행해 주시기 바랍니다. (아이들이 뛰어놀고 있습니다!)</li><li>오후 10시 이후에는 차량 이동 및 외출을 자제해 주세요.</li></ul>"
+        },
+        {
+          id: 5,
+          title: "반려동물 동반 수칙",
+          icon: "fa-solid fa-paw",
+          image: "",
+          content: "<ul><li>반려견은 사이트 내에서도 항상 <strong>목줄(길이 1.5m 이내)을 의무적으로 착용</strong>해야 합니다.</li><li>대변 배설물은 즉시 봉투에 넣어 수거한 후 일반쓰레기로 배출하십시오.</li><li>심한 짖음이나 공격성으로 타 캠퍼들의 불만이 지속될 시 퇴실될 수 있으니 통제에 유의 바랍니다.</li></ul>"
+        },
+        {
+          id: 6,
+          title: "편의시설 위치 및 비상 연락처",
+          icon: "fa-solid fa-phone-volume",
+          image: "",
+          content: "<ul><li><strong>샤워장/화장실:</strong> 배치도 상 중앙 공용동 (온수 가능 시간: 07:00 ~ 22:30)</li><li><strong>매점 운영 시간:</strong> 09:00 ~ 21:00 (각종 식료품, 장작, 부탄가스 등 판매)</li><li>🚨 <strong>응급 상황 및 민원 신고:</strong> 010-0000-0000 (관리실)</li></ul>"
+        }
+      ];
+      localStorage.setItem('tq_camp_notices', JSON.stringify(this.notices));
+    }
+
+    // 2. Quizzes
+    const storedQuizzes = localStorage.getItem('tq_camp_quizzes');
+    if (storedQuizzes) {
+      this.quizzes = JSON.parse(storedQuizzes);
+    } else {
+      this.quizzes = [
+        {
+          id: 1,
+          num: "Q1",
+          question: "숲속별빛 캠핑장의 매너타임 시작 시간은 언제인가요?",
+          type: "radio",
+          options: ["오후 8시 (20:00)", "오후 9시 (21:00)", "오후 10시 (22:00)", "오후 11시 (23:00)"],
+          correct: "오후 10시 (22:00)",
+          errorMsg: "매너타임 시작 시간을 골라주세요."
+        },
+        {
+          id: 2,
+          num: "Q2",
+          question: "쓰레기는 반드시 지정된 분리수거장에 직접 분류 배출해야 함을 확인하셨습니까?",
+          type: "radio",
+          options: ["예, 확인했습니다", "아니오"],
+          correct: "예, 확인했습니다",
+          errorMsg: "지정 배출 확인 여부를 선택해주세요."
+        },
+        {
+          id: 3,
+          num: "Q3",
+          question: "동반 반려견은 캠핑장 내에서 항상 목줄을 착용하고 배설물은 즉시 수거해야 함에 동의하십니까?",
+          type: "radio",
+          options: ["예, 동의합니다", "동의하지 않습니다"],
+          correct: "예, 동의합니다",
+          errorMsg: "반려견 수칙 동의 여부를 체크해 주세요."
+        },
+        {
+          id: 4,
+          num: "Q4",
+          question: "캠핑장 내에서 안전 차량 서행 제한 속도는 몇 km/h 이하인가요?",
+          type: "text",
+          correct: "10",
+          errorMsg: "캠핑장 내 서행 안전 속도는 10km/h 이하입니다. 알맞은 값을 작성해 주세요."
+        }
+      ];
+      localStorage.setItem('tq_camp_quizzes', JSON.stringify(this.quizzes));
+    }
+
+    // 3. Facilities
+    const storedFacilities = localStorage.getItem('tq_camp_facilities');
+    if (storedFacilities) {
+      this.facilities = JSON.parse(storedFacilities);
+    } else {
+      this.facilities = [
+        { id: 1, name: "화장실/샤워실", icon: "fa-solid fa-restroom", dist: "도보 30초" },
+        { id: 2, name: "공용 개수대", icon: "fa-solid fa-sink", dist: "도보 30초" },
+        { id: 3, name: "매점/관리동", icon: "fa-solid fa-store", dist: "도보 1분" },
+        { id: 4, name: "분리수거장", icon: "fa-solid fa-dumpster", dist: "도보 1분" }
+      ];
+      localStorage.setItem('tq_camp_facilities', JSON.stringify(this.facilities));
+    }
+
+    // 4. Site Guides
+    const storedSiteGuides = localStorage.getItem('tq_camp_site_guides');
+    if (storedSiteGuides) {
+      this.siteGuides = JSON.parse(storedSiteGuides);
+    } else {
+      this.siteGuides = {};
+      for (let i = 1; i <= 100; i++) {
+        this.siteGuides[i] = {
+          image: "map.png",
+          description: `캠핑장 정문 입구를 통해 진입하신 후 관리동에서 체크인 안내를 받고, 지정된 사이트 번호 A-${i} 구역으로 이동하십시오. 즐거운 캠핑 되시기 바랍니다.`
+        };
+      }
+      this.siteGuides[12] = {
+        image: "map.png",
+        description: "캠핑장 정문 입구를 통해 진입하신 후 바로 만나는 관리동에서 체크인 안내를 받고, 우측 중앙 차로로 약 50m 직진하십시오. 편의동(화장실/개수대) 가기 전 좌측 3번째 블록에 위치한 A-12 사이트입니다."
+      };
+      localStorage.setItem('tq_camp_site_guides', JSON.stringify(this.siteGuides));
+    }
   }
 
   cacheDOM() {
@@ -2860,15 +3042,12 @@ class PreCheckinApp {
       camperPhone: document.getElementById('input-camper-phone'),
       carNumber: document.getElementById('input-car-number'),
       arrivalTime: document.getElementById('select-arrival-time'),
-      companionCount: document.getElementById('input-companion-count'),
+      companionAdult: document.getElementById('input-companion-adult'),
+      companionChild: document.getElementById('input-companion-child'),
       companionNames: document.getElementById('input-companion-names'),
       companionPhone: document.getElementById('input-companion-phone'),
       requests: document.getElementById('input-requests'),
-      rulesAgree: document.getElementById('check-rules-agree'),
-      quiz1: null, // Radio group loaded dynamically
-      quiz2: null,
-      quiz3: null,
-      quiz4: document.getElementById('input-quiz-4')
+      paxConfirm: document.getElementById('check-pax-confirm')
     };
 
     // Errors
@@ -2879,11 +3058,7 @@ class PreCheckinApp {
       arrivalTime: document.getElementById('error-arrival-time'),
       companionNames: document.getElementById('error-companion-names'),
       companionPhone: document.getElementById('error-companion-phone'),
-      rulesAgree: document.getElementById('error-rules-agree'),
-      quiz1: document.getElementById('error-quiz-1'),
-      quiz2: document.getElementById('error-quiz-2'),
-      quiz3: document.getElementById('error-quiz-3'),
-      quiz4: document.getElementById('error-quiz-4')
+      paxConfirm: document.getElementById('error-pax-confirm')
     };
 
     // Map Wrapper & Image
@@ -2911,18 +3086,10 @@ class PreCheckinApp {
     this.inputs.arrivalTime.addEventListener('change', () => this.clearError('arrivalTime'));
     this.inputs.companionNames.addEventListener('input', () => this.clearError('companionNames'));
     this.inputs.companionPhone.addEventListener('input', () => this.clearError('companionPhone'));
-    this.inputs.quiz4.addEventListener('input', () => this.clearError('quiz4'));
-
-    // Quiz radio buttons event binds to clear error labels
-    document.querySelectorAll('input[name="quiz1"]').forEach(elem => {
-      elem.addEventListener('change', () => this.clearError('quiz1'));
-    });
-    document.querySelectorAll('input[name="quiz2"]').forEach(elem => {
-      elem.addEventListener('change', () => this.clearError('quiz2'));
-    });
-    document.querySelectorAll('input[name="quiz3"]').forEach(elem => {
-      elem.addEventListener('change', () => this.clearError('quiz3'));
-    });
+    
+    if (this.inputs.paxConfirm) {
+      this.inputs.paxConfirm.addEventListener('change', () => this.clearError('paxConfirm'));
+    }
   }
 
   loadSampleData() {
@@ -2936,27 +3103,48 @@ class PreCheckinApp {
     document.getElementById('info-res-number').textContent = this.campData.resNumber;
   }
 
-  // Adjust companion number stepper
-  adjustCompanion(diff) {
-    let currentVal = parseInt(this.inputs.companionCount.value);
+  // Adjust companion adult count
+  adjustCompanionAdult(diff) {
+    let currentVal = parseInt(this.inputs.companionAdult.value) || 0;
     let newVal = currentVal + diff;
     if (newVal >= 0 && newVal <= 10) {
-      this.inputs.companionCount.value = newVal;
-      this.companionCount = newVal;
-      
-      // If companion is 0, disable companion name/phone inputs
-      const card = this.inputs.companionNames.closest('.form-card');
-      if (newVal === 0) {
-        this.inputs.companionNames.disabled = true;
-        this.inputs.companionPhone.disabled = true;
-        this.inputs.companionNames.value = '';
-        this.inputs.companionPhone.value = '';
-        this.clearError('companionNames');
-        this.clearError('companionPhone');
-      } else {
-        this.inputs.companionNames.disabled = false;
-        this.inputs.companionPhone.disabled = false;
-      }
+      this.inputs.companionAdult.value = newVal;
+      this.companionAdultCount = newVal;
+      this.updateCompanionFieldsState();
+    }
+  }
+
+  // Adjust companion child count
+  adjustCompanionChild(diff) {
+    let currentVal = parseInt(this.inputs.companionChild.value) || 0;
+    let newVal = currentVal + diff;
+    if (newVal >= 0 && newVal <= 10) {
+      this.inputs.companionChild.value = newVal;
+      this.companionChildCount = newVal;
+    }
+  }
+
+  // Disable name/phone input if adult count is 0
+  updateCompanionFieldsState() {
+    const namesInput = this.inputs.companionNames;
+    const phoneInput = this.inputs.companionPhone;
+    const reqNames = document.getElementById('req-companion-names');
+    const reqPhone = document.getElementById('req-companion-phone');
+
+    if (this.companionAdultCount === 0) {
+      namesInput.disabled = true;
+      phoneInput.disabled = true;
+      namesInput.value = '';
+      phoneInput.value = '';
+      if (reqNames) reqNames.style.display = 'none';
+      if (reqPhone) reqPhone.style.display = 'none';
+      this.clearError('companionNames');
+      this.clearError('companionPhone');
+    } else {
+      namesInput.disabled = false;
+      phoneInput.disabled = false;
+      if (reqNames) reqNames.style.display = 'inline';
+      if (reqPhone) reqPhone.style.display = 'inline';
     }
   }
 
@@ -2965,8 +3153,8 @@ class PreCheckinApp {
     if (step < 1 || step > 6) return;
     this.currentStep = step;
 
-    // Show indicator if we are in normal flow steps 1 to 6
-    if (this.testScenario === 'normal') {
+    // Show indicator if we are in normal flow steps 1 to 6 and not in host mode
+    if (this.testScenario === 'normal' && !this.isHostMode) {
       this.stepIndicator.style.display = 'block';
     } else {
       this.stepIndicator.style.display = 'none';
@@ -2976,6 +3164,10 @@ class PreCheckinApp {
     Object.keys(this.views).forEach(key => {
       this.views[key].classList.remove('active');
     });
+    
+    const hostSettings = document.getElementById('view-host-settings');
+    if (hostSettings) hostSettings.classList.remove('active');
+
     this.views[step].classList.add('active');
 
     // Update Progress Indicator Header
@@ -2995,7 +3187,13 @@ class PreCheckinApp {
     this.progressBar.style.width = percent + '%';
 
     // Special handlers per step
-    if (step === 5) {
+    if (step === 3) {
+      this.renderNoticeWizard();
+    } else if (step === 4) {
+      this.renderQuizList();
+    } else if (step === 5) {
+      this.renderFacilities();
+      this.renderBookedSiteGuide();
       this.resetZoom();
     } else if (step === 6) {
       this.generateQRCode();
@@ -3015,19 +3213,81 @@ class PreCheckinApp {
 
   // Error Helper methods
   showError(field, message) {
-    const parent = this.errors[field].parentElement;
+    if (field === 'paxConfirm') {
+      const errorElem = document.getElementById('error-pax-confirm');
+      if (errorElem) {
+        errorElem.textContent = message;
+        errorElem.style.display = 'flex';
+        errorElem.parentElement.classList.add('has-error');
+      }
+      return;
+    }
+    if (field === 'currentNoticeAgree') {
+      const errorElem = document.getElementById('error-current-notice-agree');
+      if (errorElem) {
+        errorElem.textContent = message;
+        errorElem.style.display = 'flex';
+        errorElem.parentElement.classList.add('has-error');
+      }
+      return;
+    }
+    if (field.startsWith('quiz-')) {
+      this.showDynamicError(field, message);
+      return;
+    }
+    const errorElem = this.errors[field];
+    if (!errorElem) return;
+    const parent = errorElem.parentElement;
     parent.classList.add('has-error');
     if (message) {
-      this.errors[field].textContent = message;
+      errorElem.textContent = message;
     }
-    this.errors[field].style.display = 'flex';
+    errorElem.style.display = 'flex';
   }
 
   clearError(field) {
-    if (!this.errors[field]) return;
-    const parent = this.errors[field].parentElement;
+    if (field === 'paxConfirm') {
+      const errorElem = document.getElementById('error-pax-confirm');
+      if (errorElem) {
+        errorElem.style.display = 'none';
+        errorElem.parentElement.classList.remove('has-error');
+      }
+      return;
+    }
+    if (field === 'currentNoticeAgree') {
+      const errorElem = document.getElementById('error-current-notice-agree');
+      if (errorElem) {
+        errorElem.style.display = 'none';
+        errorElem.parentElement.classList.remove('has-error');
+      }
+      return;
+    }
+    if (field.startsWith('quiz-')) {
+      this.clearDynamicError(field);
+      return;
+    }
+    const errorElem = this.errors[field];
+    if (!errorElem) return;
+    const parent = errorElem.parentElement;
     parent.classList.remove('has-error');
-    this.errors[field].style.display = 'none';
+    errorElem.style.display = 'none';
+  }
+
+  showDynamicError(field, message) {
+    const errorElem = document.getElementById(`error-${field}`);
+    if (errorElem) {
+      errorElem.textContent = message;
+      errorElem.style.display = 'flex';
+      errorElem.parentElement.classList.add('has-error');
+    }
+  }
+
+  clearDynamicError(field) {
+    const errorElem = document.getElementById(`error-${field}`);
+    if (errorElem) {
+      errorElem.style.display = 'none';
+      errorElem.parentElement.classList.remove('has-error');
+    }
   }
 
   // Step 2 Form Validation
@@ -3056,13 +3316,8 @@ class PreCheckinApp {
       this.clearError('camperPhone');
     }
 
-    // Validate Car Number
-    if (!this.inputs.carNumber.value.trim()) {
-      this.showError('carNumber', '차량번호를 입력해주세요.');
-      isValid = false;
-    } else {
-      this.clearError('carNumber');
-    }
+    // Validate Car Number - OPTIONAL now!
+    this.clearError('carNumber');
 
     // Validate Arrival Time
     if (!this.inputs.arrivalTime.value) {
@@ -3072,10 +3327,19 @@ class PreCheckinApp {
       this.clearError('arrivalTime');
     }
 
-    // Companion validation (if count > 0)
-    if (this.companionCount > 0) {
+    // Validate Pax Confirm Checkbox
+    const paxChecked = this.inputs.paxConfirm.checked;
+    if (!paxChecked) {
+      this.showError('paxConfirm', '최초 예약 인원 변동 없음 확인을 체크해 주세요.');
+      isValid = false;
+    } else {
+      this.clearError('paxConfirm');
+    }
+
+    // Companion validation (if adult count > 0)
+    if (this.companionAdultCount > 0) {
       if (!this.inputs.companionNames.value.trim()) {
-        this.showError('companionNames', '동반자 이름을 입력해주세요.');
+        this.showError('companionNames', '성인 동반자 이름을 입력해주세요.');
         isValid = false;
       } else {
         this.clearError('companionNames');
@@ -3083,207 +3347,284 @@ class PreCheckinApp {
 
       const compPhone = this.inputs.companionPhone.value.trim();
       if (!compPhone) {
-        this.showError('companionPhone', '동반자 비상 연락처를 입력해주세요.');
+        this.showError('companionPhone', '성인 동반자 비상 연락처를 입력해주세요.');
         isValid = false;
       } else if (!phonePattern.test(compPhone) && !phoneCleanPattern.test(compPhone)) {
-        this.showError('companionPhone', '올바른 동반자 연락처를 입력해주세요. (예: 010-9876-5432)');
+        this.showError('companionPhone', '올바른 연락처 형식을 입력해주세요. (예: 010-9876-5432)');
         isValid = false;
       } else {
         this.clearError('companionPhone');
       }
+    } else {
+      this.clearError('companionNames');
+      this.clearError('companionPhone');
     }
 
     if (isValid) {
       // Save changes to current session
       this.campData.camperName = this.inputs.camperName.value.trim();
       this.campData.phone = this.inputs.camperPhone.value.trim();
-      this.campData.carNumber = this.inputs.carNumber.value.trim();
+      this.campData.carNumber = this.inputs.carNumber.value.trim(); // Can be blank
       
+      // Update Pax string representation dynamically based on choices
+      const adultTotal = 1 + this.companionAdultCount; // Booker + adult companions
+      const childTotal = this.companionChildCount;
+      let paxStr = `성인 ${adultTotal}명`;
+      if (childTotal > 0) {
+        paxStr += ` / 아동 ${childTotal}명`;
+      }
+      this.campData.pax = paxStr;
+
       // Go to next step
       this.nextStep();
     }
   }
 
-  // Step 3 Accordion Controls & Agreement
-  toggleAccordion(header) {
-    const card = header.parentElement;
-    const content = card.querySelector('.accordion-content');
-    const checkbox = card.querySelector('.rule-checkbox');
-    
-    if (card.classList.contains('open')) {
-      card.classList.remove('open');
-      content.style.maxHeight = null;
+  // Step 3 Notice wizard rendering
+  renderNoticeWizard() {
+    const container = document.getElementById('notice-wizard-content');
+    if (!container) return;
+
+    if (this.notices.length === 0) {
+      container.innerHTML = `
+        <div class="exception-card info-state">
+          <p class="exception-title">등록된 안내사항이 없습니다.</p>
+          <p class="exception-subtitle">관리자 설정을 통해 안내사항을 등록해 주세요.</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (this.currentNoticePage >= this.notices.length) {
+      this.currentNoticePage = 0;
+    }
+
+    const notice = this.notices[this.currentNoticePage];
+    const isAgreed = this.noticeAgreements[this.currentNoticePage] || false;
+    const progressPercent = Math.round(((this.currentNoticePage + 1) / this.notices.length) * 100);
+
+    let imageArea = '';
+    if (notice.image) {
+      imageArea = `
+        <div class="notice-image-wrapper" style="margin-bottom: 15px; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--border-color); height: 160px; background-color: #EEE;">
+          <img src="${notice.image}" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>`;
     } else {
-      // Close other accordions
-      document.querySelectorAll('.accordion-card').forEach(c => {
-        c.classList.remove('open');
-        c.querySelector('.accordion-content').style.maxHeight = null;
-      });
-      
-      card.classList.add('open');
-      content.style.maxHeight = content.scrollHeight + "px";
-
-      // Unlock/Enable the checkbox since they expanded the detail!
-      if (checkbox && checkbox.disabled) {
-        checkbox.disabled = false;
-        const checkWrap = card.querySelector('.accordion-check-wrap');
-        if (checkWrap) {
-          checkWrap.classList.add('unlocked-flash');
-          setTimeout(() => checkWrap.classList.remove('unlocked-flash'), 1000);
-        }
-        // Clear error if any
-        this.clearError('rulesAgree');
-      }
+      imageArea = `
+        <div class="notice-image-placeholder" style="background: linear-gradient(135deg, var(--secondary-color) 0%, #FAECE1 100%); height: 150px; border-radius: 14px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--border-color); margin-bottom: 15px;">
+          <i class="${notice.icon || 'fa-solid fa-circle-info'}" style="font-size: 52px; color: var(--primary-color);"></i>
+        </div>
+      `;
     }
+
+    container.innerHTML = `
+      <!-- Progress Bar -->
+      <div class="agreement-box-container" style="padding: 10px 15px; margin-bottom: 5px; background-color: transparent; border: none; box-shadow: none;">
+        <div class="rules-progress-wrap">
+          <span class="progress-title-label">이용 안내사항 확인 (${this.currentNoticePage + 1} / ${this.notices.length})</span>
+          <span class="progress-counter-text">${progressPercent}%</span>
+        </div>
+        <div class="rules-progress-bar-bg">
+          <div class="rules-progress-bar-fill" style="width: ${progressPercent}%;"></div>
+        </div>
+      </div>
+
+      <!-- Notice Details Card -->
+      <div class="info-card animate-scale" style="padding: 20px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 5px;">
+        <h3 class="camp-name" style="font-size: 16px; color: var(--primary-color); display: flex; align-items: center; gap: 8px; border-bottom: 1.5px solid #FDF2E9; padding-bottom: 10px; margin-bottom: 5px;">
+          <i class="${notice.icon || 'fa-solid fa-circle-info'}"></i> ${notice.title}
+        </h3>
+        
+        ${imageArea}
+
+        <div class="guide-text" style="font-size: 13px; line-height: 1.6; color: #4A4A4A; max-height: 160px; overflow-y: auto; padding-right: 5px;">
+          ${notice.content}
+        </div>
+      </div>
+
+      <!-- Agreement Checkbox -->
+      <div class="agreement-box-container" style="margin-top: 5px; padding: 16px;">
+        <label class="custom-checkbox-container" style="align-items: center;">
+          <input type="checkbox" id="check-current-notice-agree" ${isAgreed ? 'checked' : ''} onchange="app.toggleCurrentNoticeAgree(this.checked)">
+          <span class="checkmark"></span>
+          <span class="checkbox-label text-bold" style="font-size: 13px;">위 안내사항의 내용을 확인했으며 동의합니다. (필수)</span>
+        </label>
+        <span class="error-message inline-error" id="error-current-notice-agree" style="font-size: 11px; margin-top: 6px;">해당 안내사항에 동의해 주셔야 다음 단계로 진행할 수 있습니다.</span>
+      </div>
+    `;
   }
 
-  handleCheckboxClick(event, wrap) {
-    const checkbox = wrap.querySelector('.rule-checkbox');
-    if (checkbox && checkbox.disabled) {
-      event.preventDefault();
-      event.stopPropagation();
-      
-      // Shake the card to indicate locked warning
-      const card = wrap.closest('.accordion-card');
-      if (card) {
-        card.classList.add('error-shake');
-        setTimeout(() => card.classList.remove('error-shake'), 500);
-      }
-      
-      // Show warning helper text
-      this.showError('rulesAgree', '안내사항 상세내용을 열어서 확인해야 동의할 수 있습니다.');
-    }
+  toggleCurrentNoticeAgree(checked) {
+    this.noticeAgreements[this.currentNoticePage] = checked;
+    this.clearError('currentNoticeAgree');
   }
 
-  toggleRulesAgreement() {
-    if (this.inputs.rulesAgree.checked) {
-      this.clearError('rulesAgree');
-    }
-  }
-
-  updateRulesState() {
-    const checkboxes = document.querySelectorAll('.rule-checkbox');
-    let checkedCount = 0;
-    checkboxes.forEach(cb => {
-      if (cb.checked) {
-        checkedCount++;
-      }
-    });
-
-    // Update counter text
-    const counterText = document.getElementById('rules-agree-counter');
-    if (counterText) {
-      counterText.textContent = `${checkedCount} / ${checkboxes.length}개 완료`;
-    }
-
-    // Update progress bar fill width
-    const fillBar = document.getElementById('rulesAgreeProgressBar');
-    if (fillBar) {
-      const percent = (checkedCount / checkboxes.length) * 100;
-      fillBar.style.width = percent + '%';
-    }
-
-    // Update all-agree label state
-    const allAgreeLabel = document.getElementById('label-rules-all-agree');
-    const allAgreeCheck = document.getElementById('check-rules-agree');
-    if (allAgreeLabel && allAgreeCheck) {
-      if (checkedCount === checkboxes.length) {
-        allAgreeLabel.style.opacity = '1';
-        allAgreeLabel.style.pointerEvents = 'auto';
-        allAgreeCheck.disabled = false;
-        allAgreeCheck.checked = true;
-        this.clearError('rulesAgree');
-      } else {
-        allAgreeLabel.style.opacity = '0.6';
-        allAgreeLabel.style.pointerEvents = 'none';
-        allAgreeCheck.disabled = true;
-        allAgreeCheck.checked = false;
-      }
-    }
-  }
-
-  validateAndNextStep3() {
-    const checkboxes = document.querySelectorAll('.rule-checkbox');
-    const uncheckedIndexes = [];
-    const ruleNames = [
-      "매너타임 규정",
-      "입/퇴실 규정",
-      "쓰레기 배출 규정",
-      "주차/차량 규정",
-      "반려견 동반 규정",
-      "편의시설 및 비상 연락처"
-    ];
-
-    checkboxes.forEach((cb, idx) => {
-      if (!cb.checked) {
-        uncheckedIndexes.push(ruleNames[idx]);
-      }
-    });
-
-    if (uncheckedIndexes.length > 0) {
-      const errorMsg = `미동의 항목이 있습니다: ${uncheckedIndexes.join(', ')}`;
-      this.showError('rulesAgree', errorMsg);
-      this.errors.rulesAgree.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  handleNoticePrev() {
+    if (this.currentNoticePage > 0) {
+      this.currentNoticePage--;
+      this.renderNoticeWizard();
     } else {
-      this.clearError('rulesAgree');
+      this.prevStep(); // Go to Step 2
+    }
+  }
+
+  handleNoticeNext() {
+    // Check if agreed to current page
+    const isAgreed = this.noticeAgreements[this.currentNoticePage] || false;
+    if (!isAgreed) {
+      this.showError('currentNoticeAgree', '해당 안내사항에 동의해 주셔야 다음 단계로 진행할 수 있습니다.');
+      const agreementBox = document.querySelector('#notice-wizard-content .agreement-box-container:last-child');
+      if (agreementBox) {
+        agreementBox.classList.add('error-shake');
+        setTimeout(() => agreementBox.classList.remove('error-shake'), 500);
+      }
+      return;
+    }
+
+    this.clearError('currentNoticeAgree');
+
+    if (this.currentNoticePage < this.notices.length - 1) {
+      this.currentNoticePage++;
+      this.renderNoticeWizard();
+    } else {
+      // Last page notice agreed, go to Step 4
       this.nextStep();
     }
   }
 
   // Step 4 Mandatory Quiz check
+  renderQuizList() {
+    const container = document.getElementById('quiz-list-content');
+    if (!container) return;
+
+    if (this.quizzes.length === 0) {
+      container.innerHTML = `
+        <div class="exception-card info-state">
+          <p class="exception-title">등록된 안전 퀴즈가 없습니다.</p>
+          <p class="exception-subtitle">관리자 설정을 통해 안전 퀴즈를 등록해 주세요.</p>
+        </div>
+      `;
+      return;
+    }
+
+    let html = '';
+    this.quizzes.forEach((quiz, idx) => {
+      if (quiz.type === 'radio') {
+        let optionsHtml = '';
+        quiz.options.forEach((opt, optIdx) => {
+          html += ``; // Dummy to avoid eslint empty
+          optionsHtml += `
+            <label class="quiz-option">
+              <input type="radio" name="quiz-${quiz.id}" value="${opt}" onchange="app.clearError('quiz-${quiz.id}')">
+              <span class="quiz-option-text">${opt}</span>
+            </label>
+          `;
+        });
+
+        html += `
+          <div class="quiz-card" id="quiz-${quiz.id}-card">
+            <div class="quiz-question">
+              <span class="quiz-num">${quiz.num || 'Q' + (idx+1)}</span>
+              <span>${quiz.question} <span class="required">*</span></span>
+            </div>
+            <div class="quiz-options">
+              ${optionsHtml}
+            </div>
+            <span class="error-message" id="error-quiz-${quiz.id}">${quiz.errorMsg || '질문에 답변해 주세요.'}</span>
+          </div>
+        `;
+      } else if (quiz.type === 'text') {
+        html += `
+          <div class="quiz-card" id="quiz-${quiz.id}-card">
+            <div class="quiz-question">
+              <span class="quiz-num">${quiz.num || 'Q' + (idx+1)}</span>
+              <span>${quiz.question} <span class="required">*</span></span>
+            </div>
+            <div class="input-wrapper" style="margin-top: 10px;">
+              <input type="text" id="input-quiz-${quiz.id}" class="form-control" placeholder="단답형 답변 입력 (예: ${quiz.correct})" oninput="app.clearError('quiz-${quiz.id}')">
+            </div>
+            <span class="error-message" id="error-quiz-${quiz.id}">${quiz.errorMsg || '올바른 답변을 입력해 주세요.'}</span>
+          </div>
+        `;
+      }
+    });
+
+    container.innerHTML = html;
+  }
+
   validateAndNextStep4() {
     let isValid = true;
 
-    // Validate Q1 (Manners time start: Correct is 22:00)
-    const q1Selected = document.querySelector('input[name="quiz1"]:checked');
-    if (!q1Selected) {
-      this.showError('quiz1', '매너타임 시작 시간을 골라주세요.');
-      isValid = false;
-    } else if (q1Selected.value !== '22:00') {
-      this.showError('quiz1', '오답입니다. 매너타임 시작 시간은 22:00입니다. 올바른 수칙을 다시 확인해 주세요.');
-      isValid = false;
-    } else {
-      this.clearError('quiz1');
-    }
-
-    // Validate Q2 (Trash disposal: Correct is Y)
-    const q2Selected = document.querySelector('input[name="quiz2"]:checked');
-    if (!q2Selected) {
-      this.showError('quiz2', '지정 배출 확인 여부를 선택해주세요.');
-      isValid = false;
-    } else if (q2Selected.value !== 'Y') {
-      this.showError('quiz2', '쓰레기는 반드시 분리수거장에 직접 분류 배출하셔야 합니다. 다시 체크해주세요.');
-      isValid = false;
-    } else {
-      this.clearError('quiz2');
-    }
-
-    // Validate Q3 (Dog lease: Correct is Y)
-    const q3Selected = document.querySelector('input[name="quiz3"]:checked');
-    if (!q3Selected) {
-      this.showError('quiz3', '반려견 안전 수칙 인지 여부를 체크해 주세요.');
-      isValid = false;
-    } else if (q3Selected.value !== 'Y') {
-      this.showError('quiz3', '야영장 내 반려견은 반드시 항상 목줄을 착용해야 동반 가능합니다. 다시 체크해주세요.');
-      isValid = false;
-    } else {
-      this.clearError('quiz3');
-    }
-
-    // Validate Q4 (Speed limit: Correct is <= 10)
-    const q4Val = parseInt(this.inputs.quiz4.value);
-    if (isNaN(q4Val)) {
-      this.showError('quiz4', '제한 속도를 숫자로 입력해 주세요.');
-      isValid = false;
-    } else if (q4Val > 10 || q4Val <= 0) {
-      this.showError('quiz4', '캠핑장 내 서행 안전 속도는 10km/h 이하입니다. 알맞은 값을 작성해 주세요.');
-      isValid = false;
-    } else {
-      this.clearError('quiz4');
-    }
+    this.quizzes.forEach(quiz => {
+      if (quiz.type === 'radio') {
+        const selected = document.querySelector(`input[name="quiz-${quiz.id}"]:checked`);
+        if (!selected) {
+          this.showDynamicError(`quiz-${quiz.id}`, quiz.errorMsg || '답변을 선택해 주세요.');
+          isValid = false;
+        } else if (selected.value !== quiz.correct) {
+          this.showDynamicError(`quiz-${quiz.id}`, `오답입니다. 올바른 수칙을 다시 확인하고 정답을 선택해 주세요.`);
+          isValid = false;
+        } else {
+          this.clearDynamicError(`quiz-${quiz.id}`);
+        }
+      } else if (quiz.type === 'text') {
+        const inputElem = document.getElementById(`input-quiz-${quiz.id}`);
+        if (!inputElem) return;
+        const val = inputElem.value.trim();
+        if (!val) {
+          this.showDynamicError(`quiz-${quiz.id}`, '답변을 입력해 주세요.');
+          isValid = false;
+        } else if (val !== quiz.correct) {
+          this.showDynamicError(`quiz-${quiz.id}`, `오답입니다. 올바른 값을 적어주세요. (정답: ${quiz.correct})`);
+          isValid = false;
+        } else {
+          this.clearDynamicError(`quiz-${quiz.id}`);
+        }
+      }
+    });
 
     if (isValid) {
       this.nextStep();
+    }
+  }
+
+  // Step 5 Dynamic render facilities
+  renderFacilities() {
+    const grid = document.getElementById('facility-grid-content');
+    if (!grid) return;
+
+    if (this.facilities.length === 0) {
+      grid.innerHTML = '<div style="grid-column: span 2; text-align: center; color: var(--text-muted); font-size: 13px;">등록된 편의시설이 없습니다.</div>';
+      return;
+    }
+
+    let html = '';
+    this.facilities.forEach(fac => {
+      html += `
+        <div class="facility-item">
+          <span class="facility-icon"><i class="${fac.icon || 'fa-solid fa-circle-info'}"></i></span>
+          <span class="facility-name">${fac.name}</span>
+          <span class="facility-dist">${fac.dist}</span>
+        </div>
+      `;
+    });
+    grid.innerHTML = html;
+  }
+
+  renderBookedSiteGuide() {
+    const bookedSiteStr = this.campData.siteName; // "A-12"
+    const bookedNum = parseInt(bookedSiteStr.replace(/[^0-9]/g, ''));
+    
+    const nameElem = document.getElementById('booked-site-name');
+    const imageElem = document.getElementById('booked-site-image');
+    const descElem = document.getElementById('booked-site-desc');
+
+    if (nameElem) nameElem.textContent = bookedSiteStr;
+    
+    if (!isNaN(bookedNum)) {
+      const siteData = this.siteGuides[bookedNum] || { image: 'map.png', description: '안내 정보가 없습니다.' };
+      if (imageElem) imageElem.src = siteData.image || 'map.png';
+      if (descElem) descElem.textContent = siteData.description || '안내 정보가 없습니다.';
     }
   }
 
@@ -3291,25 +3632,13 @@ class PreCheckinApp {
   zoomMap(factor) {
     this.zoomLevel = Math.max(0.5, Math.min(3.0, this.zoomLevel * factor));
     this.campMap.style.transform = `scale(${this.zoomLevel})`;
-    this.updatePinPosition();
   }
 
   resetZoom() {
     this.zoomLevel = 1.0;
     this.campMap.style.transform = 'scale(1)';
-    this.updatePinPosition();
     this.mapWrapper.scrollLeft = (this.mapWrapper.scrollWidth - this.mapWrapper.clientWidth) / 2;
     this.mapWrapper.scrollTop = (this.mapWrapper.scrollHeight - this.mapWrapper.clientHeight) / 2;
-  }
-
-  updatePinPosition() {
-    const pin = document.getElementById('sitePin');
-    if (!pin) return;
-    
-    // Scale pin offset dynamically to align with site A-12 on image
-    // Standard coordinates (45%, 48%) when image scale is 1
-    pin.style.top = `calc(48% * ${this.zoomLevel})`;
-    pin.style.left = `calc(45% * ${this.zoomLevel})`;
   }
 
   setupMapDrag() {
@@ -3368,7 +3697,6 @@ class PreCheckinApp {
   }
 
   downloadMap() {
-    // Generate trigger to download the map image file
     const link = document.createElement('a');
     link.href = 'map.png';
     link.download = '숲속별빛캠핑장_배치도.png';
@@ -3380,6 +3708,123 @@ class PreCheckinApp {
   validateAndNextStep5() {
     // Move to QR Code Step
     this.nextStep();
+  }
+
+  // Step 5 site directory (1~100) sub-page methods
+  openSiteDirectory() {
+    const view = document.getElementById('site-directory-view');
+    if (!view) return;
+    view.style.display = 'flex';
+    this.renderSiteGrid();
+    
+    // Clear search and selection
+    document.getElementById('search-site-number').value = '';
+    document.getElementById('selected-site-detail-card').style.display = 'none';
+
+    // Auto highlight booked site A-12
+    const bookedSiteStr = this.campData.siteName; // "A-12"
+    const bookedNum = parseInt(bookedSiteStr.replace(/[^0-9]/g, ''));
+    if (!isNaN(bookedNum)) {
+      this.selectSiteInGrid(bookedNum);
+    }
+  }
+
+  closeSiteDirectory() {
+    const view = document.getElementById('site-directory-view');
+    if (view) view.style.display = 'none';
+  }
+
+  renderSiteGrid(filter = '') {
+    const container = document.getElementById('site-grid-container');
+    if (!container) return;
+
+    const bookedSiteStr = this.campData.siteName; // "A-12"
+    const bookedNum = parseInt(bookedSiteStr.replace(/[^0-9]/g, ''));
+
+    let html = '';
+    for (let i = 1; i <= 100; i++) {
+      const siteStr = `A-${i}`;
+      if (filter && !siteStr.toLowerCase().includes(filter.toLowerCase()) && !String(i).includes(filter)) {
+        continue;
+      }
+
+      const isBooked = (i === bookedNum);
+      let btnStyle = `padding: 10px 5px; font-size: 12px; font-weight: 700; border-radius: 10px; border: 1.5px solid var(--border-color); text-align: center; cursor: pointer; transition: all 0.2s; position: relative; font-family: Outfit;`;
+      
+      if (isBooked) {
+        btnStyle += `background-color: var(--secondary-color); border-color: var(--primary-color); color: var(--primary-color);`;
+      } else {
+        btnStyle += `background-color: #FFFFFF; color: var(--text-main);`;
+      }
+
+      let badgeHtml = '';
+      if (isBooked) {
+        badgeHtml = `<span style="position: absolute; top: -6px; right: -5px; background: var(--primary-color); color: #FFF; font-size: 8px; padding: 1px 4px; border-radius: 4px; font-weight: 900; line-height: 1; scale: 0.85;">MY</span>`;
+      }
+
+      html += `
+        <button type="button" class="site-grid-item-btn" id="btn-grid-site-${i}" style="${btnStyle}" onclick="app.selectSiteInGrid(${i})">
+          ${badgeHtml}
+          ${siteStr}
+        </button>
+      `;
+    }
+
+    if (html === '') {
+      container.innerHTML = `<div style="grid-column: span 5; text-align: center; color: var(--text-muted); padding: 20px 0; font-size: 13px;">검색된 사이트가 없습니다.</div>`;
+    } else {
+      container.innerHTML = html;
+    }
+  }
+
+  filterSites(val) {
+    this.renderSiteGrid(val.trim());
+  }
+
+  selectSiteInGrid(siteNum) {
+    this.selectedSiteDir = siteNum;
+    
+    // Update button border highlight
+    document.querySelectorAll('.site-grid-item-btn').forEach(btn => {
+      if (btn.id === `btn-grid-site-${siteNum}`) {
+        btn.style.borderColor = 'var(--primary-color)';
+        btn.style.boxShadow = '0 0 0 3px rgba(226, 88, 34, 0.15)';
+      } else {
+        // Reset
+        const btnIdNum = parseInt(btn.id.replace('btn-grid-site-', ''));
+        const bookedSiteStr = this.campData.siteName;
+        const bookedNum = parseInt(bookedSiteStr.replace(/[^0-9]/g, ''));
+        if (btnIdNum === bookedNum) {
+          btn.style.borderColor = 'var(--primary-color)';
+        } else {
+          btn.style.borderColor = 'var(--border-color)';
+        }
+        btn.style.boxShadow = 'none';
+      }
+    });
+
+    const card = document.getElementById('selected-site-detail-card');
+    if (!card) return;
+
+    card.style.display = 'flex';
+    document.getElementById('detail-site-name').textContent = `A-${siteNum}`;
+
+    const bookedSiteStr = this.campData.siteName;
+    const bookedNum = parseInt(bookedSiteStr.replace(/[^0-9]/g, ''));
+    
+    const badge = document.getElementById('detail-my-site-badge');
+    if (siteNum === bookedNum) {
+      badge.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+    }
+
+    // Load site details from localStorage settings
+    const siteData = this.siteGuides[siteNum] || { image: 'map.png', description: '안내 정보가 없습니다.' };
+    document.getElementById('detail-site-image').src = siteData.image || 'map.png';
+    document.getElementById('detail-site-desc').textContent = siteData.description || '안내 정보가 없습니다.';
+    
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   // Step 6 QR Code Dynamic Render
@@ -3395,7 +3840,7 @@ class PreCheckinApp {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, size, size);
 
-    // Draw finder patterns (7x7 module grid styled blocks in three corners)
+    // Draw finder patterns
     this.drawFinderPattern(ctx, 10, 10, 42); // Top Left
     this.drawFinderPattern(ctx, size - 52, 10, 42); // Top Right
     this.drawFinderPattern(ctx, 10, size - 52, 42); // Bottom Left
@@ -3451,7 +3896,7 @@ class PreCheckinApp {
     // Apply summary details texts to DOM step 6 labels
     document.getElementById('qr-site-label').textContent = `${this.campData.siteName} 사이트`;
     document.getElementById('qr-camper-name').textContent = this.campData.camperName;
-    document.getElementById('qr-car-number').textContent = this.campData.carNumber;
+    document.getElementById('qr-car-number').textContent = this.campData.carNumber || "도보 방문 (차량 없음)";
     document.getElementById('qr-date-range').textContent = this.campData.checkinDate;
     document.getElementById('qr-manager-phone').textContent = this.campData.managerPhone;
     document.getElementById('qr-manager-phone').parentElement.href = `tel:${this.campData.managerPhone}`;
@@ -3465,7 +3910,7 @@ class PreCheckinApp {
     ctx.fillRect(x + 6, y + 6, size - 12, size - 12); // Inner white channel
 
     ctx.fillStyle = varColor('--primary-color', '#E25822');
-    ctx.fillRect(x + 12, y + 12, size - 24, size - 24); // Center black block
+    ctx.fillRect(x + 12, y + 12, size - 24, size - 24); // Center orange block
   }
 
   downloadQR() {
@@ -3516,7 +3961,6 @@ class PreCheckinApp {
       ctx.fillStyle = prize.textColor || '#FFFFFF';
       ctx.font = 'bold 11px sans-serif';
       
-      // Offset slightly to center of segment
       ctx.fillText(prize.name, radius - 15, 0);
       ctx.restore();
     });
@@ -3554,8 +3998,6 @@ class PreCheckinApp {
     const canvas = document.getElementById('wheelCanvas');
     let angle = 0;
     
-    // Choose winning prize index deterministically or randomly (e.g. idx 0-4 is win, 5 is loss)
-    // Give 80% winning chance to wow the user!
     const isWin = Math.random() < 0.8;
     let winningIndex;
     if (isWin) {
@@ -3567,38 +4009,31 @@ class PreCheckinApp {
     const numSlices = this.prizes.length;
     const sliceAngle = 360 / numSlices;
     
-    // Spin at least 5 full rotations (1800 deg) + target segment offset
-    // Target slice matches pointer at top (270 degrees)
     const targetOffset = 270 - (winningIndex * sliceAngle + sliceAngle / 2);
     const finalAngle = 1800 + targetOffset;
     
     let startTimestamp = null;
-    const duration = 4000; // 4 seconds spin time
+    const duration = 4000; // 4 seconds
 
     const animateSpin = (timestamp) => {
       if (!startTimestamp) startTimestamp = timestamp;
       const progress = timestamp - startTimestamp;
       
       if (progress < duration) {
-        // Easing out cubic: slow down near end
         const t = progress / duration;
         const easeOut = 1 - Math.pow(1 - t, 3);
         const currentRotate = easeOut * finalAngle;
         
         canvas.style.transform = `rotate(${currentRotate}deg)`;
-        
-        // Sound synthesis preview (optional mock click sounds on slice crossing)
         this.playTickSound(currentRotate, sliceAngle);
 
         requestAnimationFrame(animateSpin);
       } else {
-        // Stop spinning
         canvas.style.transform = `rotate(${finalAngle}deg)`;
         this.isSpinning = false;
         this.hasSpun = true;
         this.hideEventModal();
         
-        // Handle result popup
         const wonPrize = this.prizes[winningIndex];
         setTimeout(() => {
           this.showRewardPopup(wonPrize);
@@ -3609,9 +4044,7 @@ class PreCheckinApp {
     requestAnimationFrame(animateSpin);
   }
 
-  // Web Audio API tiny synthetic click effect for wheel rotation
   playTickSound(currentAngle, sliceAngle) {
-    // Generate mock visual or audio tick based on degree threshold crossings
     const lastAngle = this._lastTickAngle || 0;
     const diff = Math.floor(currentAngle / sliceAngle) - Math.floor(lastAngle / sliceAngle);
     if (diff > 0) {
@@ -3629,7 +4062,7 @@ class PreCheckinApp {
         osc.start();
         osc.stop(audioCtx.currentTime + 0.05);
       } catch (e) {
-        // Fallback for browsers blocking audio auto-play
+        // block audio auto-play fallback
       }
     }
   }
@@ -3646,7 +4079,6 @@ class PreCheckinApp {
   saveReward() {
     this.rewardModal.classList.remove('active');
     
-    // Append a small reward label to coupon area in success screen
     const banner = document.querySelector('.event-banner-card');
     if (banner) {
       banner.style.background = 'linear-gradient(135deg, #FDF2E9 0%, #DCEAD9 100%)';
@@ -3678,12 +4110,17 @@ class PreCheckinApp {
     if (scenario === 'normal') {
       this.goToStep(1);
     } else if (scenario === 'already') {
-      this.goToStep(6); // Set step value in code
+      this.goToStep(6);
       this.stepIndicator.style.display = 'none';
       Object.keys(this.views).forEach(key => {
         this.views[key].classList.remove('active');
       });
       this.views['already'].classList.add('active');
+      
+      const alreadyCar = document.getElementById('already-car-number');
+      if (alreadyCar) {
+        alreadyCar.textContent = this.campData.carNumber || "도보 방문 (차량 없음)";
+      }
     } else if (scenario === 'notfound') {
       this.stepIndicator.style.display = 'none';
       Object.keys(this.views).forEach(key => {
@@ -3692,7 +4129,6 @@ class PreCheckinApp {
       this.views['notfound'].classList.add('active');
     }
     
-    // Close panel
     this.toggleDebugPanel();
   }
 
@@ -3704,6 +4140,480 @@ class PreCheckinApp {
   resetToStep1() {
     this.testScenario = 'normal';
     this.debugButtons.normal.click();
+  }
+
+  /* Host Mode Settings Dashboard Functions */
+  toggleAdminMode() {
+    this.isHostMode = !this.isHostMode;
+    const btn = document.getElementById('btn-admin-toggle');
+    if (!btn) return;
+    
+    if (this.isHostMode) {
+      btn.innerHTML = '<i class="fa-solid fa-user-check"></i> 고객 화면';
+      btn.style.background = 'var(--primary-color)';
+      btn.style.borderColor = 'var(--primary-color)';
+      
+      // Hide normal header progress
+      this.stepIndicator.style.display = 'none';
+      
+      // Close directory if open
+      this.closeSiteDirectory();
+      
+      // Hide normal step views
+      Object.keys(this.views).forEach(key => {
+        this.views[key].classList.remove('active');
+      });
+      
+      // Show host settings view
+      const hostView = document.getElementById('view-host-settings');
+      if (hostView) hostView.classList.add('active');
+      
+      // Render dashboard lists
+      this.renderHostDashboard();
+    } else {
+      this.exitHostMode();
+    }
+  }
+
+  exitHostMode() {
+    this.isHostMode = false;
+    const btn = document.getElementById('btn-admin-toggle');
+    if (btn) {
+      btn.innerHTML = '<i class="fa-solid fa-screwdriver-wrench"></i> 호스트 설정';
+      btn.style.background = 'rgba(255,255,255,0.15)';
+      btn.style.borderColor = 'rgba(255,255,255,0.3)';
+    }
+
+    this.stepIndicator.style.display = 'block';
+    
+    // Reset check-in states to start clean
+    this.noticeAgreements = {};
+    this.currentNoticePage = 0;
+    
+    this.goToStep(this.currentStep);
+  }
+
+  renderHostDashboard() {
+    this.renderHostNoticesList();
+    this.renderHostQuizzesList();
+    this.renderHostFacilitiesList();
+    this.populateHostSiteSelect();
+  }
+
+  setHostTab(tabName) {
+    this.hostActiveTab = tabName;
+    document.querySelectorAll('.host-tab-btn').forEach(btn => {
+      if (btn.getAttribute('data-tab') === tabName) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+
+    document.querySelectorAll('.host-tab-content').forEach(content => {
+      content.classList.remove('active');
+    });
+    const targetContent = document.getElementById(`host-tab-${tabName}`);
+    if (targetContent) targetContent.classList.add('active');
+  }
+
+  // Notices Management (Tab 1)
+  renderHostNoticesList() {
+    const list = document.getElementById('host-notices-list');
+    if (!list) return;
+
+    let html = '';
+    this.notices.forEach((notice, idx) => {
+      html += `
+        <div class="host-list-item">
+          <div class="host-list-item-header">
+            <span class="host-list-item-title"><i class="${notice.icon || 'fa-solid fa-circle-info'}"></i> ${notice.title}</span>
+            <span style="font-size: 10px; background: var(--secondary-color); color: var(--primary-color); padding: 2px 6px; border-radius: 4px; font-weight: 800;">페이지 ${idx + 1}</span>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); max-height: 50px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px;">
+            ${notice.content.replace(/<[^>]*>/g, '')}
+          </div>
+          ${notice.image ? `<div style="font-size: 10px; color: var(--primary-color); font-weight: 700;">[이미지 주소 매핑됨]</div>` : ''}
+          <div class="host-list-item-actions">
+            <button type="button" class="btn btn-xs btn-outline" onclick="app.moveNoticeItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}><i class="fa-solid fa-arrow-up"></i></button>
+            <button type="button" class="btn btn-xs btn-outline" onclick="app.moveNoticeItem(${idx}, 1)" ${idx === this.notices.length - 1 ? 'disabled' : ''}><i class="fa-solid fa-arrow-down"></i></button>
+            <button type="button" class="btn btn-xs btn-outline" onclick="app.editNoticeItem(${idx})"><i class="fa-solid fa-pen"></i> 수정</button>
+            <button type="button" class="btn btn-xs btn-outline" style="color: var(--error-color); border-color: var(--error-color);" onclick="app.deleteNoticeItem(${idx})"><i class="fa-solid fa-trash"></i> 삭제</button>
+          </div>
+        </div>
+      `;
+    });
+
+    if (html === '') {
+      list.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px 0; font-size: 13px;">안내사항 수칙이 비어 있습니다.</div>`;
+    } else {
+      list.innerHTML = html;
+    }
+  }
+
+  showAddNoticeForm() {
+    document.getElementById('edit-notice-id').value = '';
+    document.getElementById('edit-notice-title').value = '';
+    document.getElementById('edit-notice-icon').value = 'fa-regular fa-moon';
+    document.getElementById('edit-notice-image').value = '';
+    document.getElementById('edit-notice-content').value = '';
+    document.getElementById('host-notice-form-title').textContent = '새 안내 수칙 추가';
+    document.getElementById('host-notice-form-card').style.display = 'flex';
+    document.getElementById('host-notice-form-card').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  editNoticeItem(idx) {
+    const notice = this.notices[idx];
+    document.getElementById('edit-notice-id').value = idx;
+    document.getElementById('edit-notice-title').value = notice.title;
+    document.getElementById('edit-notice-icon').value = notice.icon || 'fa-regular fa-moon';
+    document.getElementById('edit-notice-image').value = notice.image || '';
+    document.getElementById('edit-notice-content').value = notice.content.replace(/<br\s*\/?>/gi, '\n');
+    document.getElementById('host-notice-form-title').textContent = `안내 수칙 수정 (페이지 ${idx + 1})`;
+    document.getElementById('host-notice-form-card').style.display = 'flex';
+    document.getElementById('host-notice-form-card').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  hideNoticeForm() {
+    document.getElementById('host-notice-form-card').style.display = 'none';
+  }
+
+  saveNoticeItem() {
+    const idVal = document.getElementById('edit-notice-id').value;
+    const title = document.getElementById('edit-notice-title').value.trim();
+    const icon = document.getElementById('edit-notice-icon').value;
+    const image = document.getElementById('edit-notice-image').value.trim();
+    const rawContent = document.getElementById('edit-notice-content').value.trim();
+
+    if (!title || !rawContent) {
+      alert('제목과 수칙 상세 내용은 필수 항목입니다.');
+      return;
+    }
+
+    const content = rawContent.replace(/\n/g, '<br>');
+
+    if (idVal === '') {
+      // Add new notice page
+      this.notices.push({
+        id: Date.now(),
+        title,
+        icon,
+        image,
+        content
+      });
+    } else {
+      // Update existing
+      const idx = parseInt(idVal);
+      this.notices[idx].title = title;
+      this.notices[idx].icon = icon;
+      this.notices[idx].image = image;
+      this.notices[idx].content = content;
+    }
+
+    localStorage.setItem('tq_camp_notices', JSON.stringify(this.notices));
+    this.hideNoticeForm();
+    this.renderHostNoticesList();
+  }
+
+  deleteNoticeItem(idx) {
+    if (!confirm('해당 이용 규칙을 삭제하시겠습니까?')) return;
+    this.notices.splice(idx, 1);
+    localStorage.setItem('tq_camp_notices', JSON.stringify(this.notices));
+    this.renderHostNoticesList();
+  }
+
+  moveNoticeItem(idx, direction) {
+    const target = idx + direction;
+    if (target < 0 || target >= this.notices.length) return;
+    const temp = this.notices[idx];
+    this.notices[idx] = this.notices[target];
+    this.notices[target] = temp;
+    localStorage.setItem('tq_camp_notices', JSON.stringify(this.notices));
+    this.renderHostNoticesList();
+  }
+
+  // Safety Quizzes Management (Tab 2)
+  renderHostQuizzesList() {
+    const list = document.getElementById('host-quizzes-list');
+    if (!list) return;
+
+    let html = '';
+    this.quizzes.forEach((quiz, idx) => {
+      html += `
+        <div class="host-list-item">
+          <div class="host-list-item-header">
+            <span class="host-list-item-title"><span style="background: var(--accent-color); color: #FFF; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-family: Outfit; font-weight: 800; margin-right: 4px;">${quiz.num || 'Q' + (idx+1)}</span> ${quiz.question}</span>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+            유형: <strong>${quiz.type === 'radio' ? '객관식' : '주관식'}</strong> | 정답: <span style="color: var(--primary-color); font-weight: 700;">${quiz.correct}</span>
+          </div>
+          ${quiz.options && quiz.options.length > 0 ? `<div style="font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">보기 구성: ${quiz.options.join(', ')}</div>` : ''}
+          <div class="host-list-item-actions">
+            <button type="button" class="btn btn-xs btn-outline" onclick="app.editQuizItem(${idx})"><i class="fa-solid fa-pen"></i> 수정</button>
+            <button type="button" class="btn btn-xs btn-outline" style="color: var(--error-color); border-color: var(--error-color);" onclick="app.deleteQuizItem(${idx})"><i class="fa-solid fa-trash"></i> 삭제</button>
+          </div>
+        </div>
+      `;
+    });
+
+    if (html === '') {
+      list.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px 0; font-size: 13px;">등록된 안전 퀴즈가 없습니다.</div>`;
+    } else {
+      list.innerHTML = html;
+    }
+  }
+
+  showAddQuizForm() {
+    document.getElementById('edit-quiz-id').value = '';
+    document.getElementById('edit-quiz-question').value = '';
+    document.getElementById('edit-quiz-type').value = 'radio';
+    document.getElementById('edit-quiz-options').value = '';
+    document.getElementById('edit-quiz-correct').value = '';
+    document.getElementById('edit-quiz-errormsg').value = '';
+    document.getElementById('host-quiz-form-title').textContent = '새 안전 퀴즈 추가';
+    document.getElementById('edit-quiz-options-group').style.display = 'block';
+    document.getElementById('host-quiz-form-card').style.display = 'flex';
+    document.getElementById('host-quiz-form-card').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  editQuizItem(idx) {
+    const quiz = this.quizzes[idx];
+    document.getElementById('edit-quiz-id').value = idx;
+    document.getElementById('edit-quiz-question').value = quiz.question;
+    document.getElementById('edit-quiz-type').value = quiz.type;
+    document.getElementById('edit-quiz-options').value = quiz.options ? quiz.options.join(', ') : '';
+    document.getElementById('edit-quiz-correct').value = quiz.correct;
+    document.getElementById('edit-quiz-errormsg').value = quiz.errorMsg || '';
+    document.getElementById('host-quiz-form-title').textContent = `안전 퀴즈 수정 (${quiz.num || 'Q' + (idx+1)})`;
+    this.toggleQuizOptionsField(quiz.type);
+    document.getElementById('host-quiz-form-card').style.display = 'flex';
+    document.getElementById('host-quiz-form-card').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  toggleQuizOptionsField(type) {
+    const group = document.getElementById('edit-quiz-options-group');
+    if (type === 'radio') {
+      group.style.display = 'block';
+    } else {
+      group.style.display = 'none';
+    }
+  }
+
+  hideQuizForm() {
+    document.getElementById('host-quiz-form-card').style.display = 'none';
+  }
+
+  saveQuizItem() {
+    const idVal = document.getElementById('edit-quiz-id').value;
+    const question = document.getElementById('edit-quiz-question').value.trim();
+    const type = document.getElementById('edit-quiz-type').value;
+    const optionsRaw = document.getElementById('edit-quiz-options').value.trim();
+    const correct = document.getElementById('edit-quiz-correct').value.trim();
+    const errorMsg = document.getElementById('edit-quiz-errormsg').value.trim();
+
+    if (!question || !correct) {
+      alert('질문 및 정답 입력은 필수적입니다.');
+      return;
+    }
+
+    let options = [];
+    if (type === 'radio') {
+      if (!optionsRaw) {
+        alert('객관식 질문은 보기를 최소 하나 이상 입력해야 합니다.');
+        return;
+      }
+      options = optionsRaw.split(',').map(o => o.trim()).filter(Boolean);
+    }
+
+    if (idVal === '') {
+      this.quizzes.push({
+        id: Date.now(),
+        num: `Q${this.quizzes.length + 1}`,
+        question,
+        type,
+        options,
+        correct,
+        errorMsg
+      });
+    } else {
+      const idx = parseInt(idVal);
+      this.quizzes[idx].question = question;
+      this.quizzes[idx].type = type;
+      this.quizzes[idx].options = options;
+      this.quizzes[idx].correct = correct;
+      this.quizzes[idx].errorMsg = errorMsg;
+    }
+
+    // Re-index questions
+    this.quizzes.forEach((q, i) => {
+      q.num = `Q${i + 1}`;
+    });
+
+    localStorage.setItem('tq_camp_quizzes', JSON.stringify(this.quizzes));
+    this.hideQuizForm();
+    this.renderHostQuizzesList();
+  }
+
+  deleteQuizItem(idx) {
+    if (!confirm('해당 퀴즈를 삭제하겠습니까?')) return;
+    this.quizzes.splice(idx, 1);
+    this.quizzes.forEach((q, i) => {
+      q.num = `Q${i + 1}`;
+    });
+    localStorage.setItem('tq_camp_quizzes', JSON.stringify(this.quizzes));
+    this.renderHostQuizzesList();
+  }
+
+  // Facility Management (Tab 3)
+  renderHostFacilitiesList() {
+    const list = document.getElementById('host-facilities-list');
+    if (!list) return;
+
+    let html = '';
+    this.facilities.forEach((fac, idx) => {
+      html += `
+        <div class="host-list-item">
+          <div class="host-list-item-header">
+            <span class="host-list-item-title"><i class="${fac.icon || 'fa-solid fa-circle-info'}"></i> ${fac.name}</span>
+            <span style="font-weight: 800; color: var(--primary-color);">${fac.dist}</span>
+          </div>
+          <div class="host-list-item-actions">
+            <button type="button" class="btn btn-xs btn-outline" onclick="app.editFacilityItem(${idx})"><i class="fa-solid fa-pen"></i> 수정</button>
+            <button type="button" class="btn btn-xs btn-outline" style="color: var(--error-color); border-color: var(--error-color);" onclick="app.deleteFacilityItem(${idx})"><i class="fa-solid fa-trash"></i> 삭제</button>
+          </div>
+        </div>
+      `;
+    });
+
+    if (html === '') {
+      list.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 20px 0; font-size: 13px;">등록된 편의시설이 없습니다.</div>`;
+    } else {
+      list.innerHTML = html;
+    }
+  }
+
+  showAddFacilityForm() {
+    document.getElementById('edit-facility-id').value = '';
+    document.getElementById('edit-facility-name').value = '';
+    document.getElementById('edit-facility-icon').value = 'fa-solid fa-restroom';
+    document.getElementById('edit-facility-dist').value = '';
+    document.getElementById('host-facility-form-title').textContent = '새 편의시설 추가';
+    document.getElementById('host-facility-form-card').style.display = 'flex';
+    document.getElementById('host-facility-form-card').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  editFacilityItem(idx) {
+    const fac = this.facilities[idx];
+    document.getElementById('edit-facility-id').value = idx;
+    document.getElementById('edit-facility-name').value = fac.name;
+    document.getElementById('edit-facility-icon').value = fac.icon || 'fa-solid fa-restroom';
+    document.getElementById('edit-facility-dist').value = fac.dist;
+    document.getElementById('host-facility-form-title').textContent = '편의시설 정보 수정';
+    document.getElementById('host-facility-form-card').style.display = 'flex';
+    document.getElementById('host-facility-form-card').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  hideFacilityForm() {
+    document.getElementById('host-facility-form-card').style.display = 'none';
+  }
+
+  saveFacilityItem() {
+    const idVal = document.getElementById('edit-facility-id').value;
+    const name = document.getElementById('edit-facility-name').value.trim();
+    const icon = document.getElementById('edit-facility-icon').value;
+    const dist = document.getElementById('edit-facility-dist').value.trim();
+
+    if (!name || !dist) {
+      alert('시설명과 소요시간(거리) 정보는 필수적입니다.');
+      return;
+    }
+
+    if (idVal === '') {
+      this.facilities.push({
+        id: Date.now(),
+        name,
+        icon,
+        dist
+      });
+    } else {
+      const idx = parseInt(idVal);
+      this.facilities[idx].name = name;
+      this.facilities[idx].icon = icon;
+      this.facilities[idx].dist = dist;
+    }
+
+    localStorage.setItem('tq_camp_facilities', JSON.stringify(this.facilities));
+    this.hideFacilityForm();
+    this.renderHostFacilitiesList();
+  }
+
+  deleteFacilityItem(idx) {
+    if (!confirm('정말 이 편의시설 항목을 삭제하시겠습니까?')) return;
+    this.facilities.splice(idx, 1);
+    localStorage.setItem('tq_camp_facilities', JSON.stringify(this.facilities));
+    this.renderHostFacilitiesList();
+  }
+
+  // Site Route Guidebooks (Tab 4)
+  populateHostSiteSelect() {
+    const select = document.getElementById('select-host-site-number');
+    if (!select) return;
+
+    let html = '';
+    for (let i = 1; i <= 100; i++) {
+      html += `<option value="${i}">A-${i} 사이트</option>`;
+    }
+    select.innerHTML = html;
+
+    // Load initial site (A-1) info on open
+    this.loadHostSiteInfo(1);
+  }
+
+  loadHostSiteInfo(siteNum) {
+    document.getElementById('host-edit-site-num-label').textContent = `A-${siteNum}`;
+    const data = this.siteGuides[siteNum] || { image: 'map.png', description: '' };
+    document.getElementById('edit-site-description').value = data.description || '';
+    document.getElementById('edit-site-image').value = data.image || 'map.png';
+  }
+
+  saveHostSiteInfo() {
+    const select = document.getElementById('select-host-site-number');
+    const siteNum = select.value;
+    const desc = document.getElementById('edit-site-description').value.trim();
+    const img = document.getElementById('edit-site-image').value.trim();
+
+    if (!desc) {
+      alert('길찾기 및 상세안내 텍스트를 작성해 주세요.');
+      return;
+    }
+
+    this.siteGuides[siteNum] = {
+      image: img || 'map.png',
+      description: desc
+    };
+
+    localStorage.setItem('tq_camp_site_guides', JSON.stringify(this.siteGuides));
+    alert(`A-${siteNum} 사이트의 위치 정보가 저장되었습니다.`);
+  }
+
+  autoGenerateAllSites() {
+    if (!confirm('1~100번 전체 사이트에 대해 기본 안내정보를 자동 일괄생성하시겠습니까?\n(수동 등록했던 모든 데이터가 기본 템플릿으로 초기화됩니다)')) return;
+
+    for (let i = 1; i <= 100; i++) {
+      this.siteGuides[i] = {
+        image: "map.png",
+        description: `캠핑장 정문 입구를 통해 진입하신 후 관리동에서 체크인 안내를 받고, 우측 차로를 따라 약 ${i * 5}m 이동하시면 지정된 사이트 번호 A-${i} 구역을 찾으실 수 있습니다. 안전 주차 후 즐거운 시간 되시기 바랍니다.`
+      };
+    }
+    // Restore default site A-12 info
+    this.siteGuides[12] = {
+      image: "map.png",
+      description: "캠핑장 정문 입구를 통해 진입하신 후 바로 만나는 관리동에서 체크인 안내를 받고, 우측 중앙 차로로 약 50m 직진하십시오. 편의동(화장실/개수대) 가기 전 좌측 3번째 블록에 위치한 A-12 사이트입니다."
+    };
+
+    localStorage.setItem('tq_camp_site_guides', JSON.stringify(this.siteGuides));
+    this.loadHostSiteInfo(document.getElementById('select-host-site-number').value);
+    alert('1~100번 사이트의 기본 경로 안내서가 생성 완료되었습니다.');
   }
 }
 
